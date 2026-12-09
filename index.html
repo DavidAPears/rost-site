@@ -109,11 +109,12 @@
          leaves them a strip, the way the sectional pages do it. */
       .fold{display:flex;flex-direction:column;position:relative;overflow:hidden}
 
-      /* No backdrop video here. The particle wave on this page is the
-         ribbon, which is drawn live from the audio rather than recorded,
-         and a photograph behind a video behind a canvas is three things
-         competing for the same rectangle. The sectional pages keep theirs:
-         they have no hero photograph to compete with. */
+      /* The wave, behind everything. A shade lower than on the sectional
+         pages because there is a photograph on top of it here, and two
+         moving things at the same strength fight each other. */
+      .backdrop{position:absolute;inset:0;width:100%;height:100%;display:block;
+                object-fit:cover;object-position:center;
+                z-index:0;pointer-events:none;opacity:0.4}
 
       /* ---------- nav ---------- */
       .nav{position:relative;z-index:2;border-bottom:1px solid var(--edge);
@@ -269,6 +270,10 @@
 
   <body>
     <div class="fold">
+      <video class="backdrop" id="backdrop" poster="/assets/bg_static.jpg"
+             autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="/assets/bg_animation.mp4" type="video/mp4">
+      </video>
 
       <header class="nav">
         <div class="shell nav-inner">
