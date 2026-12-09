@@ -103,18 +103,17 @@
       /* The whole proposition in one screen: who we are, what it sounds
          like, and the three parts. Everything below the fold is the
          footer and the one thing it is asking for. */
-      .fold{min-height:100svh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+      /* No min-height. Pinned to exactly 100svh the fold ends on the fold
+         line and the cards start one pixel below it, which is the one
+         place they cannot be seen. Letting the content set the height
+         leaves them a strip, the way the sectional pages do it. */
+      .fold{display:flex;flex-direction:column;position:relative;overflow:hidden}
 
-      /* The backdrop is a video rather than a second drawn ribbon. The GPU
-         decodes it, so it costs far less than the canvas it replaced, and
-         the poster holds the same frame until it is ready.
-
-         object-fit covers rather than letting it letterbox: the artwork is
-         1920x1080 and the fold is rarely that shape, so a crop loses the
-         edges and never the middle. */
-      .backdrop{position:absolute;inset:0;width:100%;height:100%;display:block;
-                object-fit:cover;object-position:center;
-                z-index:0;pointer-events:none;opacity:0.55}
+      /* No backdrop video here. The particle wave on this page is the
+         ribbon, which is drawn live from the audio rather than recorded,
+         and a photograph behind a video behind a canvas is three things
+         competing for the same rectangle. The sectional pages keep theirs:
+         they have no hero photograph to compete with. */
 
       /* ---------- nav ---------- */
       .nav{position:relative;z-index:2;border-bottom:1px solid var(--edge);
@@ -123,6 +122,9 @@
       .nav-brand{display:block;text-decoration:none;flex:none}
       .nav-brand img{width:clamp(118px,11vw,172px);height:auto}
       .nav-brand span{display:block;color:var(--muted);margin-top:7px;font-size:0.5625rem}
+      .nav-links{display:flex;align-items:center;gap:clamp(20px,2.6vw,40px);flex:none}
+      .nav-links a{color:var(--text);text-decoration:none;font-size:0.9375rem}
+      .nav-links a:hover{color:var(--lime)}
       .nav-end{display:flex;align-items:center;gap:clamp(14px,1.8vw,24px);flex:none}
       .pill{
         display:inline-block;background:var(--lime);color:var(--ink);
@@ -141,43 +143,49 @@
             gap:clamp(28px,4vw,64px);align-items:center}
       .eyebrow{color:var(--muted);margin:0 0 clamp(12px,1.4vw,18px)}
       .hero h1{font-size:clamp(2.4rem,4.6vw,4rem);line-height:1.02;letter-spacing:-0.035em;margin:0}
+      .hero h1 em{font-style:normal;color:var(--lime)}
       .lede{margin:clamp(16px,1.8vw,24px) 0 clamp(22px,2.6vw,32px);
             color:var(--muted);font-size:clamp(1rem,1.15vw,1.125rem);max-width:42ch}
 
-      /* ---------- the player, which is a real one ---------- */
-      /* align-self:start pins its top to the top of the row, so making it
-         smaller only ever pulls the bottom up and away from the cards.
-         Centred, shrinking it would move both edges and the gap would
-         never open. */
-      .player{align-self:start;margin:0 0 0 auto;max-width:min(100%,500px);
-              background:rgba(10,19,17,0.72);border:1px solid var(--edge);
-              border-radius:16px;padding:clamp(15px,1.6vw,21px);backdrop-filter:blur(6px)}
-      .player-head{display:flex;justify-content:space-between;align-items:center;
-                   color:var(--muted);margin-bottom:clamp(8px,0.9vw,12px)}
-      .tabs{display:flex;gap:6px;margin:0 0 clamp(11px,1.2vw,15px);list-style:none;padding:0}
-      .tabs li{font-size:0.6875rem;font-weight:600;padding:6px 12px;border-radius:999px;
-               color:var(--dim);background:rgba(247,247,241,0.05)}
-      .tabs li.on{background:var(--lime);color:var(--ink)}
-      .player-head .source{color:var(--lime)}
-      .player-head svg{width:19px;height:19px;stroke:var(--muted);fill:none;stroke-width:1.6;
-                       stroke-linecap:round;stroke-linejoin:round}
-      .player canvas{display:block;width:100%;height:clamp(82px,9vw,116px)}
-      .transport{display:flex;align-items:center;gap:clamp(11px,1.2vw,15px);
-                 margin:clamp(9px,1.1vw,14px) 0 clamp(11px,1.2vw,15px)}
-      .transport button{width:42px;height:42px;border-radius:50%;border:0;background:var(--lime);
-                        color:var(--ink);cursor:pointer;display:flex;align-items:center;
-                        justify-content:center;flex:none}
-      .transport button svg{width:14px;height:14px;fill:currentColor}
-      .transport button:hover{background:#fff}
-      .bar{flex:1;height:4px;border-radius:2px;background:rgba(247,247,241,0.14);
+      /* ---------- the face, and the audio across its foot ---------- */
+      /* The frame is the one the sectional pages use: dark border, rounded,
+         scrim, slight desaturation. The homepage is allowed its own
+         composition but not its own vocabulary. */
+      .portrait{position:relative;margin:0;align-self:center;justify-self:end;
+                width:min(100%,460px);border:5px solid #0E1C19;border-radius:26px;
+                overflow:hidden;box-shadow:0 28px 64px rgba(0,0,0,0.55)}
+      .portrait>img{display:block;width:100%;height:clamp(300px,36vw,413px);
+                    object-fit:cover;object-position:center 12%;filter:saturate(0.92)}
+      .portrait::after{content:"";position:absolute;inset:0;pointer-events:none;
+                       background:linear-gradient(180deg,rgba(4,11,10,0.10) 38%,rgba(4,11,10,0.86))}
+
+      /* The tape sits over the foot of the picture rather than beside it,
+         so the voice belongs to the face. */
+      .tape{position:absolute;left:0;right:0;bottom:0;z-index:1;
+            padding:clamp(12px,1.4vw,18px) clamp(14px,1.6vw,20px) clamp(13px,1.5vw,19px)}
+      .tape canvas{display:block;width:100%;height:clamp(64px,7vw,92px)}
+      .transport{display:flex;align-items:center;gap:clamp(10px,1.1vw,14px);
+                 margin:clamp(6px,0.8vw,10px) 0 clamp(9px,1vw,13px)}
+      .bar{flex:1;height:4px;border-radius:2px;background:rgba(247,247,241,0.2);
            position:relative;cursor:pointer}
       .bar span{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--lime);border-radius:2px}
       .bar span::after{content:"";position:absolute;right:-5px;top:50%;transform:translateY(-50%);
                        width:10px;height:10px;border-radius:50%;background:var(--lime)}
-      .time{color:var(--muted);font-size:0.8125rem;font-variant-numeric:tabular-nums;flex:none}
-      .quote{margin:0 0 9px;font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;
-             font-size:clamp(0.95rem,1.1vw,1.0625rem);line-height:1.4}
-      .player .note{margin:0;color:var(--dim)}
+      .time{color:var(--text);font-size:0.8125rem;font-variant-numeric:tabular-nums;flex:none}
+      .quote{margin:0;font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;
+             font-size:clamp(0.9rem,1vw,1rem);line-height:1.38;color:var(--text)}
+
+      /* ---------- the two things the hero asks for ---------- */
+      .actions{display:flex;align-items:center;gap:clamp(16px,2vw,28px);flex-wrap:wrap}
+      .hear{display:inline-flex;align-items:center;gap:12px;background:none;border:0;
+            padding:0;cursor:pointer;font-family:Inter,sans-serif;color:var(--text);
+            text-align:left;font-size:0.9375rem;line-height:1.3}
+      .hear-glyph{width:46px;height:46px;border-radius:50%;flex:none;
+                  border:1.5px solid var(--lime);color:var(--lime);
+                  display:flex;align-items:center;justify-content:center}
+      .hear-glyph svg{width:13px;height:13px;fill:currentColor;margin-left:2px}
+      .hear:hover .hear-glyph{background:var(--lime);color:var(--ink)}
+      .hear[data-playing="true"] .hear-glyph{background:var(--lime);color:var(--ink)}
 
       /* ---------- the three parts ---------- */
       /* Out of the fold and into a section of their own, so the hero can
@@ -225,32 +233,44 @@
       .said{margin:12px 0 0;font-size:0.875rem;flex-basis:100%}
       .said:empty{margin:0}
 
+      @media (max-width:980px){
+        /* Desktop navigation, as asked. There is no mobile menu to put
+           them behind, and clipped links are worse than no links: the
+           footer carries all four on every page. */
+        .nav-links{display:none}
+      }
       @media (max-width:860px){
         .cards{grid-template-columns:1fr}
       }
       @media (max-width:1040px){
         .hero{grid-template-columns:1fr;gap:28px}
         .feature{align-items:center}
-        .fold{min-height:0}
       }
       @media (max-width:560px){
         .pill{padding:12px 18px}
+        /* The tagline is 217px of letter-spaced capitals, which with the
+           pill beside it is 430 into a 375 viewport. The wordmark alone
+           is the brand at this size, and the footer still says it. */
+        .nav-brand span{display:none}
       }
     </style>
   </head>
 
   <body>
     <div class="fold">
-      <video class="backdrop" id="backdrop" poster="/assets/bg_static.jpg"
-             autoplay muted loop playsinline preload="auto" aria-hidden="true">
-        <source src="/assets/bg_animation.mp4" type="video/mp4">
-      </video>
 
       <header class="nav">
         <div class="shell nav-inner">
           <a class="nav-brand" href="/">
             <img src="/assets/wordmark.png" alt="R&Ouml;ST" width="420" height="111">
+            <span class="util">Less scrolling. More listening.</span>
           </a>
+          <nav class="nav-links" aria-label="Sections">
+            <a href="/discover">Discover</a>
+            <a href="/connect">Connect</a>
+            <a href="/create">Create</a>
+            <a href="/about">About</a>
+          </nav>
           <div class="nav-end">
             <a class="pill" href="#early">Get early access</a>
           </div>
@@ -261,39 +281,32 @@
         <div class="shell">
           <div class="hero">
             <div class="hero-copy">
-              <p class="eyebrow util">Discover &middot; Connect &middot; Create</p>
-              <h1>Start with a voice.</h1>
-              <p class="lede">Listen to people worth hearing. Meet someone before
-              you see their photos. Get discovered for your voice. R&Ouml;ST brings
-              all three into one voice-first social app.</p>
-              <a class="pill" href="#ways">Pick your section <span aria-hidden="true">&darr;</span></a>
+              <p class="eyebrow util">The voice-first social app</p>
+              <h1>Start with<br>a <em>voice.</em></h1>
+              <p class="lede">Hear something unexpected. Meet someone new.
+              Make yourself heard.</p>
+              <div class="actions">
+                <a class="pill" href="#early">Get early access</a>
+                <button type="button" class="hear" id="play" data-label="Hear what R&Ouml;ST sounds like">
+                  <span class="hear-glyph">
+                    <svg viewBox="0 0 12 12" id="play-glyph" aria-hidden="true"><polygon points="1,0 12,6 1,12"/></svg>
+                  </span>
+                  <span class="hear-text">Hear what R&Ouml;ST<br>sounds like.</span>
+                </button>
+              </div>
             </div>
 
-            <figure class="player">
-              <figcaption class="player-head util">
-                <span class="source">R&Ouml;ST</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>
-                  <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
-                </svg>
+            <figure class="portrait">
+              <img src="/assets/home_hero_portrait.jpg" alt="" width="435" height="481" fetchpriority="high" decoding="async">
+
+              <figcaption class="tape">
+                <canvas id="ribbon" aria-hidden="true"></canvas>
+                <div class="transport">
+                  <span class="bar" id="bar"><span id="fill"></span></span>
+                  <span class="time" id="time">0:00 / 0:20</span>
+                </div>
+                <p class="quote" id="quote">&ldquo;You can tell more about someone from thirty seconds of&hellip;&rdquo;</p>
               </figcaption>
-
-              <ul class="tabs" aria-hidden="true">
-                <li class="on">Discover</li><li>Connect</li><li>Create</li>
-              </ul>
-
-              <canvas id="ribbon" aria-hidden="true"></canvas>
-
-              <div class="transport">
-                <button type="button" id="play" aria-label="Play">
-                  <svg viewBox="0 0 12 12" id="play-glyph" aria-hidden="true"><polygon points="1,0 12,6 1,12"/></svg>
-                </button>
-                <div class="bar" id="bar"><span id="fill"></span></div>
-                <span class="time" id="time">0:00 / 0:18</span>
-              </div>
-
-              <p class="quote" id="quote">&ldquo;You can tell more about someone from thirty seconds of&hellip;&rdquo;</p>
-              <p class="note util">Unfiltered thoughts</p>
             </figure>
           </div>
 
@@ -314,8 +327,8 @@
                 <span class="ico"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="208" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><circle cx="256" cy="256" r="96" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><circle cx="256" cy="256" r="32" fill="currentColor"/></svg></span>
                 <span>
                   <span class="k util"><span class="num">01</span> / Discover</span>
-                  <h3>Find a voice worth hearing.</h3>
-                  <p>Hot takes, stories and questions from real people. Pick a topic and press play.</p>
+                  <h3>Find your people.</h3>
+                  <p>Stories, opinions and conversations that go deeper.</p>
                 </span>
                 <span class="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
               </a>
@@ -324,8 +337,8 @@
                 <span class="ico"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M402 168c-2.93 40.67-33.1 72-66 72s-63.12-31.32-66-72c-3-42.31 26.37-72 66-72s69 30.46 66 72z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M336 304c-65.17 0-127.84 32.37-143.54 95.41-2.08 8.34 3.15 16.59 11.72 16.59h263.65c8.57 0 13.77-8.25 11.72-16.59C463.85 335.36 401.18 304 336 304z" fill="none" stroke="currentColor" stroke-miterlimit="10" stroke-width="32"/><path d="M200 185.94c-2.34 32.48-26.72 58.06-53 58.06s-50.7-25.57-53-58.06C91.61 152.15 115.34 128 147 128s55.39 24.77 53 57.94z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/><path d="M206 306c-18.05-8.27-37.93-11.45-59-11.45-52 0-102.1 25.85-114.65 76.2-1.65 6.66 2.53 13.25 9.37 13.25H154" fill="none" stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="32"/></svg></span>
                 <span>
                   <span class="k util"><span class="num">02</span> / Connect</span>
-                  <h3>Chemistry, before the photos.</h3>
-                  <p>Trade short voice notes. See if the conversation clicks before photos are revealed.</p>
+                  <h3>Feel the chemistry.</h3>
+                  <p>Dating that starts with a voice.</p>
                 </span>
                 <span class="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
               </a>
@@ -335,7 +348,7 @@
                 <span>
                   <span class="k util"><span class="num">03</span> / Create</span>
                   <h3>Get discovered for your voice.</h3>
-                  <p>Share demos. Get requests from brands, creators and people looking for talent.</p>
+                  <p>Showcase your talent and get discovered.</p>
                 </span>
                 <span class="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
               </a>
