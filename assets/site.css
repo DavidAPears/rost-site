@@ -375,6 +375,24 @@ button:disabled{opacity:0.38;cursor:not-allowed}
            gap:clamp(28px,4vw,64px);align-items:start}
 .read h2{font-size:clamp(1.75rem,3vw,2.5rem);line-height:1.05;
          letter-spacing:-0.03em;margin:0 0 clamp(14px,1.6vw,20px)}
+
+/* Two lines that argue with each other. The first is what people will
+   assume RÖST is, crossed out; the second is what it actually is. The
+   marks carry the meaning, so the screen reader gets the words "Not a"
+   and "A" instead, which is the same sentence read aloud. */
+.swap{display:flex;flex-direction:column;gap:clamp(6px,0.8vw,12px)}
+.swap span{display:flex;align-items:center;gap:clamp(10px,1.2vw,16px);white-space:nowrap}
+/* Both lines hold on one line or the pairing stops reading as a pair.
+   The column is narrow, so the type steps down a size to manage it. */
+.swap{font-size:clamp(1.5rem,2.5vw,2.1rem)}
+.swap svg{width:clamp(26px,3vw,40px);height:clamp(26px,3vw,40px);flex:none;
+          fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.swap .no{color:var(--dim)}
+.swap .no svg{stroke:var(--dim)}
+.swap .yes{color:var(--text)}
+.swap .yes svg{stroke:var(--lime)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);
+    white-space:nowrap}
 .read .lead{margin:0;color:var(--muted);font-size:0.9375rem;line-height:1.62}
 .read-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
            gap:clamp(22px,2.6vw,36px) clamp(26px,3vw,48px)}

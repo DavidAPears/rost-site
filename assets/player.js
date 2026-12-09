@@ -121,7 +121,16 @@
     el('play-glyph').innerHTML = on
       ? '<rect x="1" y="1" width="10" height="10"/>'
       : '<polygon points="1,0 12,6 1,12"/>';
-    el('play').setAttribute('aria-label', on ? 'Pause' : 'Play');
+
+    /* The button carries visible text now, so a bare "Play" as the
+       accessible name would be a name that does not contain the label
+       somebody can see, which fails WCAG 2.5.3. Where the button has its
+       own words, keep them and put the state in front. */
+    var btn = el('play');
+    var own = btn.getAttribute('data-label');
+    btn.setAttribute('aria-label', own ? (on ? 'Pause. ' : 'Play. ') + own
+                                       : (on ? 'Pause' : 'Play'));
+    btn.setAttribute('data-playing', on ? 'true' : 'false');
   }
 
   function toggle() {
