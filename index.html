@@ -155,9 +155,11 @@
                 width:min(100%,460px);border:5px solid #0E1C19;border-radius:26px;
                 overflow:hidden;box-shadow:0 28px 64px rgba(0,0,0,0.55)}
       .portrait>img{display:block;width:100%;height:clamp(300px,36vw,413px);
-                    object-fit:cover;object-position:center 12%;filter:saturate(0.92)}
+                    object-fit:cover;object-position:center 14%;filter:brightness(1.22)}
+      /* Clear where the face is, dark only where the tape sits on it. */
       .portrait::after{content:"";position:absolute;inset:0;pointer-events:none;
-                       background:linear-gradient(180deg,rgba(4,11,10,0.10) 38%,rgba(4,11,10,0.86))}
+                       background:linear-gradient(180deg,
+                         rgba(4,11,10,0) 42%,rgba(4,11,10,0.5) 66%,rgba(4,11,10,0.93))}
 
       /* The tape sits over the foot of the picture rather than beside it,
          so the voice belongs to the face. */
@@ -297,7 +299,7 @@
             </div>
 
             <figure class="portrait">
-              <img src="/assets/home_hero_portrait.jpg" alt="" width="435" height="481" fetchpriority="high" decoding="async">
+              <img src="/assets/home_hero_portrait.jpg" alt="" width="900" height="1124" fetchpriority="high" decoding="async">
 
               <figcaption class="tape">
                 <canvas id="ribbon" aria-hidden="true"></canvas>
