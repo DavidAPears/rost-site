@@ -124,20 +124,14 @@ of the app rather than contradicting it.
 Still open because it is a document rather than code. When the schema
 lands, the page should use the real slugs.
 
-### 6. The tagline is two different lines
-
-The title, the footer and the README say **"Less scrolling. More
-listening."** The home headline says **"More talking."** Both are good.
-Having both is the problem.
-
-### 7. `/admin` is linked from the footer of every public page
+### 6. `/admin` is linked from the footer of every public page
 
 That was deliberate, and the page is behind two gates. Worth one more
 look before launch: it tells anybody reading the footer that there is a
 desk and where it is. Removing the link costs nothing — you would still
 reach it by typing the path.
 
-### 8. ASMR, and whether R&Ouml;ST wants that audience
+### 7. ASMR, and whether R&Ouml;ST wants that audience
 
 A real and large audio search term, and the app has a `Calm` topic it
 would sit under. It is also a community with its own expectations and
@@ -149,7 +143,7 @@ moderation load and who the app attracts.
 
 ## Carried over from the app side
 
-### 9. Public playback at `/r/<code>`
+### 8. Public playback at `/r/<code>`
 
 A shared link should play one voice note and offer the app. Nothing in
 the database is readable by an anonymous visitor today, and the audio
@@ -162,7 +156,7 @@ minted somewhere privileged anyway.
 a second product to keep in step and it sidesteps every age-assurance
 control the app has.
 
-### 10. The storage purge sweep has never run against a real queue
+### 9. The storage purge sweep has never run against a real queue
 
 Deployed and scheduled weekly, Sunday 04:17 UTC. Deleting an account
 from `/delete` leaves the audio in the bucket until it runs. Worth one
@@ -172,12 +166,12 @@ real deletion and then:
 select count(*) from public.pending_storage_purges where purged_at is null;
 ```
 
-### 11. Play Console Data safety form
+### 10. Play Console Data safety form
 
 It has to point at `https://rost.fyi/delete`. The page existing is not
 the whole requirement.
 
-### 12. A Gmail filter on the `To:` address
+### 11. A Gmail filter on the `To:` address
 
 So mail to `safety@rost.fyi` labels itself rather than landing in the
 same place as everything else.
@@ -193,6 +187,14 @@ same place as everything else.
 - The waitlist writes to the database. An anonymous caller can add an
   address and learn nothing, which was proven from inside the database
   rather than from the form saying thank you.
+- The home page is reworked to the designer's brief: one app, three
+  sections, said in the hero rather than assembled from card headings.
+  The cards moved out of the fold into a section of their own and the
+  button in the hero is what takes you to them. The player stayed real,
+  the long read stayed, the waitlist form was not touched.
+- The tagline is one line again. "Start with a voice." replaced "More
+  talking.", so nothing now competes with "Less scrolling. More
+  listening." in the title and the footer.
 - Getting back into `/admin` is written down. Both gates locked
   everybody out once, and both recoveries are SQL that only works from
   the Supabase dashboard. They were in a conversation and a gitignored
