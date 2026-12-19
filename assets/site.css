@@ -48,6 +48,20 @@ img{display:block;max-width:100%}
    did the first link written inside a section that had no rule of its
    own. Every more specific rule below still wins. */
 a{color:var(--lime)}
+
+/* The lime button. Four pages each carried an identical copy of this in
+   their own <style> block, which was fine until a page arrived that is
+   rendered by a function rather than written by hand and had nowhere to
+   copy it from. Those four declare exactly the same thing, so they
+   override this with the same values and nothing moves on them; they are
+   redundant now and can go whenever somebody is in there anyway. */
+.pill{
+  display:inline-block;background:var(--lime);color:var(--ink);
+  border-radius:999px;padding:13px 22px;text-decoration:none;
+  font-size:var(--util);font-weight:700;letter-spacing:0.14em;text-transform:uppercase;
+  border:0;cursor:pointer;font-family:Inter,sans-serif;white-space:nowrap;
+}
+.pill:hover{background:#fff}
 .shell{max-width:var(--maxw);margin:0 auto;width:100%}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;margin:0}
 
