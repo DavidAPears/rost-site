@@ -52,55 +52,16 @@ async function sb(path, body) {
 }
 
 function mmss(ms) {
-  const t = Math.max(0, Math.round((ms || 0) / 1000));
+  /* Floor, not round, because the app's formatDuration floors and the
+     client-side clock below floors. Three formatters disagreeing by a
+     second is how a page renders 0:06 and then repaints itself 0:05. */
+  const t = Math.max(0, Math.floor((ms || 0) / 1000));
   return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
 }
 
-/* The band under the play button, drawn from the waveform the recorder
-   stored rather than from the audio, so it is there before a byte of the
-   file has loaded.
-
-   This is the app's `Waveform` component, in HTML. Same 48 bars, same
-   nearest-neighbour resampling, same 0.08 floor so a silent passage still
-   reads as part of the signal, and the same gradient — lime at the left
-   edge, mint at the right. The gradient runs across the whole row rather
-   than across the played part, so a bar keeps its colour as playback
-   passes it and the sweep reads as progress instead of as the picture
-   rearranging itself.
-
-   Not the ribbon. The ribbon is the app's other waveform, the silky one,
-   and it is deliberately memoryless — it says what is happening now and
-   nothing about how long this is or how far through it you are. The orb
-   above is already doing that job here. This has to be the one you can
-   navigate by. */
-const BARS = 48;
-const BAR_FLOOR = 0.08;
-const WAVE_FROM = [0xE6, 0xFF, 0x4D]; /* lime400, theme waveformActive */
-const WAVE_TO   = [0x9F, 0xE3, 0xD3]; /* mint300, theme waveformActiveEnd */
-
-function mix(t) {
-  const c = WAVE_FROM.map((from, i) => Math.round(from + (WAVE_TO[i] - from) * t));
-  return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
-}
-
-function bars(waveform) {
-  const w = Array.isArray(waveform) && waveform.length ? waveform : null;
-  if (!w) return '';
-  const peak = Math.max(1, ...w);
-  let off = '', on = '';
-  for (let i = 0; i < BARS; i++) {
-    const v = w[Math.min(w.length - 1, Math.floor((i / BARS) * w.length))] / peak;
-    const h = (Math.max(Math.min(v, 1), BAR_FLOOR) * 100).toFixed(1) + '%';
-    off += `<i style="height:${h}"></i>`;
-    on += `<i style="height:${h};background:${mix(i / (BARS - 1))}"></i>`;
-  }
-  /* Two identical rows, the coloured one clipped to the playhead. One row
-     with bars recoloured individually would step a bar at a time; a clip
-     edge can sit mid-bar, which is what makes it travel. */
-  return `<span class="wave" role="img" aria-label="Audio waveform">`
-       + `<span class="wbars">${off}</span>`
-       + `<span class="wbars wplayed" id="wplayed">${on}</span></span>`;
-}
+/* The ribbon is drawn by assets/ribbon.js, the same one on the home page,
+   so nothing is rendered here. What the page does need from the server is
+   the envelope itself — see the script at the foot of playerPage. */
 
 const CSS_V = '2026-12-20a';
 
@@ -135,11 +96,17 @@ ${head}
       .who span{display:block;font-size:0.8125rem;color:var(--dim)}
       .note h1{font-size:clamp(1.25rem,2.2vw,1.65rem);line-height:1.2;
                letter-spacing:-0.02em;margin:0 0 clamp(16px,2vw,24px);color:var(--text)}
-      .deck{display:flex;justify-content:center;margin:0 0 clamp(14px,2vw,20px)}
+      /* The gaps are sized for the orb at full voice, not at rest. It
+         reaches 135% of its button, which is 0.175 of the button's width
+         past each edge — about 24px on a phone and 37px on a desktop —
+         and without the room it sits on the name above and buries the
+         left third of the ribbon below. */
+      .deck{display:flex;justify-content:center;
+            margin:clamp(30px,4.2vw,45px) 0 clamp(30px,4.6vw,45px)}
       /* The orb is the button. Press it to listen, and it answers while it
          plays, which is the whole idea: a thing you talk to rather than a
          control you operate. */
-      .orb{position:relative;width:clamp(150px,34vw,210px);aspect-ratio:1;
+      .orb{position:relative;width:clamp(136px,32vw,210px);aspect-ratio:1;
            border:0;background:none;padding:0;cursor:pointer;border-radius:50%;
            display:flex;align-items:center;justify-content:center;
            transition:transform 180ms cubic-bezier(.16,1,.3,1)}
@@ -160,16 +127,21 @@ ${head}
       .orb svg{position:relative;z-index:1;width:42px;height:42px;fill:#fff;
                margin-left:4px;filter:drop-shadow(0 2px 6px rgba(4,11,10,0.75))}
       .orb[data-playing="true"] svg{opacity:0;margin-left:0}
-      .meter{display:flex;align-items:center;gap:clamp(10px,1.4vw,16px)}
-      .wave{position:relative;flex:1;min-width:0;height:40px;display:block}
-      .wbars{position:absolute;inset:0;display:flex;align-items:center;gap:3px}
-      .wbars i{flex:1;min-height:3px;border-radius:999px;background:var(--dim)}
-      /* Clipped to nothing until something plays. Transitioned so the four
-         updates a second the audio element gives us arrive as a sweep
-         rather than as four jumps. */
-      .wplayed{clip-path:inset(0 100% 0 0);transition:clip-path 120ms linear}
-      .dur{color:var(--muted);font-size:0.875rem;font-variant-numeric:tabular-nums;
-           flex:none;margin-left:auto}
+      /* The home page's tape, on the card. Same canvas, same transport, same
+         scrubbing. A row of bars was a picture of a waveform; this is the
+         one the rest of the site uses, and it moves. */
+      .tape canvas{display:block;width:100%;height:clamp(68px,9vw,92px)}
+      .transport{display:flex;align-items:center;gap:clamp(10px,1.1vw,14px);
+                 margin:clamp(6px,0.8vw,10px) 0 0}
+      .bar{flex:1;height:4px;border-radius:2px;background:rgba(247,247,241,0.2);
+           position:relative;cursor:pointer}
+      .bar span{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--lime);
+                border-radius:2px}
+      .bar span::after{content:"";position:absolute;right:-5px;top:50%;
+                       transform:translateY(-50%);width:10px;height:10px;
+                       border-radius:50%;background:var(--lime)}
+      .time{color:var(--text);font-size:0.8125rem;font-variant-numeric:tabular-nums;
+            flex:none}
       .when{margin:clamp(14px,2vw,20px) 0 0;color:var(--dim);font-size:0.8125rem}
       .after{display:flex;flex-direction:column;align-items:center;gap:12px}
       .after p{margin:0;color:var(--muted);font-size:0.9375rem}
@@ -243,9 +215,15 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
             <svg viewBox="0 0 512 512" id="glyph" aria-hidden="true"></svg>
           </button>
         </div>
-        <div class="meter">
-          ${bars(post.waveform)}
-          <span class="dur" id="dur">${mmss(post.duration_ms)}</span>
+        <div class="tape">
+          <canvas id="ribbon" aria-hidden="true"></canvas>
+          <div class="transport">
+            <span class="bar" id="bar" role="slider" tabindex="0"
+                  aria-label="Position in this voice note"
+                  aria-valuemin="0" aria-valuemax="${Number(post.duration_ms) || 0}"
+                  aria-valuenow="0" aria-valuetext="0:00"><span id="fill"></span></span>
+            <span class="time" id="time">0:00 / ${mmss(post.duration_ms)}</span>
+          </div>
         </div>
 
         ${when ? `<p class="when">${esc(when)}</p>` : ''}
@@ -258,19 +236,28 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
     </main>
 
     <script src="/assets/glyphs.js?v=${CSS_V}"></script>
+    <script src="/assets/ribbon.js?v=${CSS_V}"></script>
     <script src="/assets/orb.js?v=${CSS_V}"></script>
     <script>
       (function () {
         var audio = new Audio(${JSON.stringify(audioUrl)});
         var btn = document.getElementById('play');
         var glyph = document.getElementById('glyph');
-        var dur = document.getElementById('dur');
+        var bar = document.getElementById('bar');
+        var fill = document.getElementById('fill');
+        var time = document.getElementById('time');
         var total = ${Number(post.duration_ms) || 0};
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        function mmss(ms) {
-          var t = Math.max(0, Math.round(ms / 1000));
-          return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+        function clock(sec) {
+          if (!isFinite(sec) || sec < 0) sec = 0;
+          var r = Math.floor(sec % 60);
+          return Math.floor(sec / 60) + ':' + (r < 10 ? '0' : '') + r;
         }
+        function span() {
+          return (total ? total / 1000 : 0) || (isFinite(audio.duration) ? audio.duration : 0);
+        }
+
         /* Ionicons, the same marks the app draws. See assets/glyphs.js. */
         var marks = window.ROST_GLYPHS || {};
         function paint(on) {
@@ -279,65 +266,137 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
           btn.setAttribute('aria-label', on ? 'Pause this voice note' : 'Play this voice note');
         }
         paint(false);
+
+        function paintTime() {
+          var d = span();
+          time.textContent = clock(audio.currentTime) + ' / ' + clock(d);
+          fill.style.width = (d ? (audio.currentTime / d) * 100 : 0).toFixed(2) + '%';
+          bar.setAttribute('aria-valuenow', Math.round(audio.currentTime * 1000));
+          bar.setAttribute('aria-valuetext', clock(audio.currentTime));
+        }
+        audio.addEventListener('loadedmetadata', paintTime);
+        audio.addEventListener('timeupdate', paintTime);
+        paintTime();
+
         btn.addEventListener('click', function () {
           if (audio.paused) { audio.play().catch(function () {}); } else { audio.pause(); }
         });
-        audio.addEventListener('play', function () { paint(true); });
-        audio.addEventListener('pause', function () { paint(false); });
-        audio.addEventListener('ended', function () {
-          paint(false); dur.textContent = mmss(total); played.style.clipPath = 'inset(0 100% 0 0)';
-        });
-        audio.addEventListener('timeupdate', function () {
-          dur.textContent = mmss((total || audio.duration * 1000) - audio.currentTime * 1000);
-          sweep();
-        });
+        audio.addEventListener('play', function () { paint(true); decide(); });
+        audio.addEventListener('pause', function () { paint(false); paintTime(); });
+        audio.addEventListener('ended', function () { paint(false); paintTime(); });
 
-        /* How far through, as a clip on the coloured row. timeupdate fires
-           about four times a second, which is why the CSS transition is
-           there: the number steps and the edge does not. */
-        var played = document.getElementById('wplayed');
-        function sweep() {
-          if (!played) return;
-          var span = (total || audio.duration * 1000) / 1000;
-          if (!span) return;
-          var at = Math.max(0, Math.min(1, audio.currentTime / span));
-          played.style.clipPath = 'inset(0 ' + ((1 - at) * 100).toFixed(2) + '% 0 0)';
+        /* Scrubbing, which the home page's transport has always had. Worth
+           more here than there: somebody who followed a link into a stranger's
+           voice note is far likelier to want to hear a bit of it again. */
+        function seekTo(clientX) {
+          var box = bar.getBoundingClientRect();
+          var d = span();
+          if (d) audio.currentTime = Math.max(0, Math.min(d, ((clientX - box.left) / box.width) * d));
+          paintTime();
         }
+        bar.addEventListener('click', function (e) { seekTo(e.clientX); });
+        bar.addEventListener('keydown', function (e) {
+          var d = span();
+          if (!d) return;
+          var step = e.key === 'PageUp' || e.key === 'PageDown' ? 5 : 1;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+            audio.currentTime = Math.min(d, audio.currentTime + step);
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'PageDown') {
+            audio.currentTime = Math.max(0, audio.currentTime - step);
+          } else if (e.key === 'Home') { audio.currentTime = 0;
+          } else if (e.key === 'End') { audio.currentTime = d;
+          } else { return; }
+          e.preventDefault();
+          paintTime();
+        });
 
-        /* The orb reads its level from the waveform the recorder stored,
-           indexed by where playback has got to, rather than from an
+        /* ---------- how loud it is, right now ----------
+           Read from the envelope the recorder stored rather than from an
            AnalyserNode. The audio is a signed URL on another origin, and an
            analyser on a cross-origin element reads silence unless the
            storage host sends the right CORS header. This cannot fail, needs
-           no AudioContext, and is the same shape the recorder saw. */
-        var wave = ${JSON.stringify(
-          Array.isArray(post.waveform) ? post.waveform.map(Number) : []
-        )};
-        var peak = wave.length ? Math.max.apply(null, wave) || 1 : 1;
-        var smooth = 0;
+           no AudioContext, and is the same shape the recorder saw.
+
+           Read *between* the samples, which is what the app's PlaybackWave
+           does and for the same reason: a hundred samples across a long
+           recording is one every second or two, and easing between two
+           points that far apart is a swell rather than speech. */
+        var env = ${JSON.stringify(Array.isArray(post.waveform) ? post.waveform.map(Number) : [])};
+        var peak = env.length ? Math.max.apply(null, env) || 1 : 1;
 
         function level() {
-          if (!wave.length || audio.paused) return 0;
-          var span = (total || audio.duration * 1000) / 1000;
-          if (!span) return 0;
-          var i = Math.min(wave.length - 1,
-                           Math.floor((audio.currentTime / span) * wave.length));
-          return Math.max(0, Math.min(1, wave[i] / peak));
+          if (!env.length || audio.paused) return 0;
+          var d = span();
+          if (!d) return 0;
+          var at = Math.min(Math.max(audio.currentTime / d, 0), 1) * (env.length - 1);
+          var i = Math.floor(at), next = Math.min(i + 1, env.length - 1);
+          var between = at - i;
+          var v = (env[i] + (env[next] - env[i]) * between) / peak;
+          return Math.max(0, Math.min(1, v));
         }
 
-        var canvas = document.getElementById('orbc');
-        if (canvas && window.createOrbRenderer) {
+        /* ---------- the ribbon ---------- */
+        var canvas = document.getElementById('ribbon');
+        var ribbon = canvas && window.makeRibbon
+          ? window.makeRibbon(canvas, { quiet: 14, guides: false })
+          : null;
+        if (ribbon && ribbon.size()) ribbon.draw();
+
+        var frame = 0, last = null;
+        function tick(now) {
+          frame = requestAnimationFrame(tick);
+          var elapsed = last === null ? 0.033 : Math.min(0.1, (now - last) / 1000);
+          last = now;
+          ribbon.advance(elapsed, level());
+          ribbon.draw();
+        }
+        /* Idling costs frames for a band nobody is looking at. */
+        var onScreen = true, visible = true;
+        function decide() {
+          var on = ribbon && !reduce && onScreen && visible;
+          if (on && !frame) { last = null; frame = requestAnimationFrame(tick); }
+          if (!on && frame) { cancelAnimationFrame(frame); frame = 0; }
+        }
+        if (ribbon && window.IntersectionObserver) {
+          new IntersectionObserver(function (e) { onScreen = e[0].isIntersecting; decide(); },
+            { threshold: 0 }).observe(canvas);
+        }
+        document.addEventListener('visibilitychange', function () {
+          visible = document.visibilityState === 'visible'; decide();
+        });
+        decide();
+
+        var rt = 0;
+        window.addEventListener('resize', function () {
+          clearTimeout(rt);
+          rt = setTimeout(function () { if (ribbon && ribbon.size()) ribbon.draw(); }, 150);
+        });
+
+        /* ---------- the orb ---------- */
+        /* It reads the ribbon's smoothed level, so the sphere and the band
+           swell on the same syllable instead of each easing the same
+           envelope slightly differently. The fallback is only for a page
+           where the ribbon never loaded. */
+        var fallback = 0;
+        function activity() {
+          if (ribbon) return ribbon.smoothed;
+          var now = level();
+          fallback += (now - fallback) * (now > fallback ? 0.35 : 0.08);
+          return fallback;
+        }
+
+        var orbc = document.getElementById('orbc');
+        if (orbc && window.createOrbRenderer) {
           try {
-            var orb = window.createOrbRenderer(canvas, function () {
-              /* Rises quickly and falls slowly, so a loud syllable shows and
-                 the gaps between words do not make it flicker. */
-              var now = level();
-              smooth += (now - smooth) * (now > smooth ? 0.35 : 0.08);
+            var orb = window.createOrbRenderer(orbc, function () {
               return {
-                activity: smooth,
+                activity: activity(),
                 colors: ['#2F6F66', '#E6FF4D', '#07100E'],
                 speed: 1,
-                animated: true
+                /* Somebody who has asked their machine to stop moving
+                   things gets a still sphere, the same answer the home
+                   page gives its backdrop video. The button still works. */
+                animated: !reduce
               };
             }, function () {
               btn.removeAttribute('data-orb');
@@ -345,8 +404,8 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
             btn.setAttribute('data-orb', 'on');
             audio.addEventListener('play', function () { orb.requestDraw(); });
           } catch (e) {
-            /* No WebGL. The button keeps its painted sphere and the band
-               under it still shows the shape of the recording. */
+            /* No WebGL. The button keeps its painted sphere and the ribbon
+               under it still moves to the recording. */
           }
         }
       })();

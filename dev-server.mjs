@@ -26,7 +26,11 @@ const TYPES = {
   '.xml': 'application/xml', '.ico': 'image/x-icon',
 };
 
-const share = (await import('./api/share.mjs')).default;
+/* Re-imported per request, with a changing query so Node cannot serve the
+   cached module. Editing api/share.mjs and seeing the old page until you
+   remember to restart is a waste of the ten minutes it takes to notice. */
+const share = async (req, res) =>
+  (await import('./api/share.mjs?t=' + Date.now())).default(req, res);
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
