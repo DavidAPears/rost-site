@@ -83,7 +83,7 @@ function timeAgo(iso) {
   return Math.floor(elapsed / YEAR) + 'y ago';
 }
 
-const CSS_V = '2026-12-20f';
+const CSS_V = '2026-12-20g';
 
 function shell(head, body, status) {
   return `<!doctype html>
@@ -107,19 +107,23 @@ ${head}
       .note{width:min(100%,520px);background:rgba(10,19,17,0.72);
             border:1px solid var(--edge);border-radius:18px;
             padding:clamp(20px,2.6vw,32px)}
-      /* The note screen's header, as the app draws it: a square portrait
-         with a 16px radius rather than a circle, the name under it in the
-         display face, and how old it is under that. */
-      .who{display:flex;flex-direction:column;align-items:center;gap:6px;
-           margin:0 0 clamp(6px,1vw,10px)}
+      /* The app's portrait and the app's type, laid across rather than
+         down. Stacked, the header cost about 150px of card before the orb
+         got any, and on a share page the orb is the thing somebody came
+         for. The portrait keeps its 72px; the name and the age go beside
+         it, which is two lines of text in the height the portrait was
+         already taking. */
+      .who{display:flex;flex-direction:row;align-items:center;justify-content:center;
+           gap:16px;margin:0 0 clamp(4px,0.8vw,8px);text-align:left}
       .who img,.who .initial{width:72px;height:72px;border-radius:16px;display:block;
-                             flex:none;object-fit:cover;margin-bottom:6px}
+                             flex:none;object-fit:cover}
       .who .initial{display:flex;align-items:center;justify-content:center;
                     background:rgba(230,255,77,0.12);color:var(--lime);
                     font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;
                     font-size:1.75rem}
+      .who .said{display:flex;flex-direction:column;gap:2px;min-width:0}
       .who b{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;
-             font-size:clamp(1.9rem,5vw,2.5rem);line-height:1.1;
+             font-size:clamp(1.5rem,3.6vw,1.95rem);line-height:1.15;
              letter-spacing:-0.02em;color:var(--text)}
       .who time{font-size:0.875rem;color:var(--muted)}
       .note h1{font-size:clamp(1.25rem,2.2vw,1.65rem);line-height:1.2;
@@ -130,11 +134,11 @@ ${head}
          and without the room it sits on the name above and buries the
          left third of the ribbon below. */
       .deck{position:relative;display:flex;justify-content:center;
-            margin:clamp(30px,4.2vw,45px) 0 clamp(16px,2.4vw,24px)}
+            margin:clamp(34px,5vw,54px) 0 clamp(18px,2.8vw,28px)}
       /* The orb is the button. Press it to listen, and it answers while it
          plays, which is the whole idea: a thing you talk to rather than a
          control you operate. */
-      .orb{position:relative;width:clamp(136px,32vw,210px);aspect-ratio:1;
+      .orb{position:relative;width:clamp(150px,36vw,248px);aspect-ratio:1;
            border:0;background:none;padding:0;cursor:pointer;border-radius:50%;
            display:flex;align-items:center;justify-content:center;
            transition:transform 180ms cubic-bezier(.16,1,.3,1)}
@@ -166,7 +170,11 @@ ${head}
          what number it carries. */
       .tape{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
             z-index:2;pointer-events:none}
-      .tape canvas{display:block;width:100%;height:clamp(150px,22vw,210px)}
+      /* Taller than the orb at every width, so the strands have somewhere
+         to go above and below it rather than being clipped into a band the
+         width of the sphere. The orb is clamp(150px,36vw,248px); this is
+         that plus room. */
+      .tape canvas{display:block;width:100%;height:clamp(186px,45vw,310px)}
       /* A countdown, not a scrubber. Every recording is thirty seconds or
          less, so the useful number is how much is left, and at this size it
          is readable from across a room. */
@@ -239,8 +247,10 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
       <article class="note">
         <div class="who">
           ${avatar}
-          <b>${esc(name)}</b>
-          ${age ? `<time datetime="${esc(post.published_at)}" title="${esc(when)}">${esc(age)}</time>` : ''}
+          <span class="said">
+            <b>${esc(name)}</b>
+            ${age ? `<time datetime="${esc(post.published_at)}" title="${esc(when)}">${esc(age)}</time>` : ''}
+          </span>
         </div>
 
         ${title ? `<h1>${esc(title)}</h1>` : ''}
