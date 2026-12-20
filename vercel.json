@@ -4,6 +4,10 @@
     {
       "source": "/r/:id",
       "destination": "/api/share?id=:id"
+    },
+    {
+      "source": "/j/:code",
+      "destination": "/api/join?code=:code"
     }
   ],
   "functions": {

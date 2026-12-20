@@ -49,7 +49,19 @@ createServer(async (req, res) => {
     return;
   }
 
-  /* The one rewrite in vercel.json. */
+  /* A room invite. No lookup, so no database and no secrets. */
+  const invite = /^\/j\/([^/]+)\/?$/.exec(path);
+  if (invite) {
+    const join = (await import('./api/join.mjs?t=' + Date.now())).default;
+    await join({ query: { code: invite[1] } }, {
+      setHeader(k, v) { res.setHeader(k, v); return this; },
+      status(code) { res.statusCode = code; return this; },
+      send(body) { res.end(body); return this; },
+    });
+    return;
+  }
+
+  /* The rewrites in vercel.json. */
   const shared = /^\/r\/([^/]+)\/?$/.exec(path);
   if (shared) {
     await share({ query: { id: shared[1] } }, {
