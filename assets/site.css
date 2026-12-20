@@ -55,6 +55,29 @@ a{color:var(--lime)}
    copy it from. Those four declare exactly the same thing, so they
    override this with the same values and nothing moves on them; they are
    redundant now and can go whenever somebody is in there anyway. */
+/* ---------------------------------------------------------------------
+   Touch feedback
+   ---------------------------------------------------------------------
+   Android draws a translucent box over whatever you tap, in its own
+   blue, over the top of our colours. On a dark page with a round lime
+   button it is the only square blue thing on the screen.
+
+   Turning it off alone would have been worse than leaving it: it was
+   the only touch feedback the site had. The whole stylesheet contained
+   one :active rule, on the orb, and a hundred and forty-odd links and
+   buttons that gave nothing back when a finger landed on them.
+
+   So: the box goes, and everything that can be pressed dims instead.
+   No transition on purpose. A fade on the way in is a delay between
+   the finger and the answer, which is the thing the highlight existed
+   to prevent.
+   --------------------------------------------------------------------- */
+html{-webkit-tap-highlight-color:transparent}
+a:active,button:active,[role="button"]:active,summary:active{opacity:0.7}
+/* The orb already answers by shrinking, and dimming it as well reads as
+   the sphere going out rather than the button being pressed. */
+.orb:active{opacity:1}
+
 .pill{
   display:inline-block;background:var(--lime);color:var(--ink);
   border-radius:999px;padding:13px 22px;text-decoration:none;
