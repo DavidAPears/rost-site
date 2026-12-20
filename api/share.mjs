@@ -83,7 +83,7 @@ function timeAgo(iso) {
   return Math.floor(elapsed / YEAR) + 'y ago';
 }
 
-const CSS_V = '2026-12-20h';
+const CSS_V = '2026-12-20i';
 
 function shell(head, body, status) {
   return `<!doctype html>
@@ -102,11 +102,17 @@ ${head}
     <style>
       .listen{min-height:100svh;display:flex;flex-direction:column;
               align-items:center;justify-content:center;
-              padding:clamp(28px,5vw,64px) var(--pad);text-align:center;gap:clamp(20px,3vw,34px)}
+              padding:clamp(28px,5vw,64px) var(--pad);text-align:center;
+              gap:clamp(36px,5.5vw,60px)}
       .listen .mark img{width:clamp(104px,10vw,142px);height:auto;display:block}
-      .note{width:min(100%,520px);background:rgba(10,19,17,0.72);
-            border:1px solid var(--edge);border-radius:18px;
-            padding:clamp(20px,2.6vw,32px)}
+      /* No card. The box was a surface holding a sphere, and on a page
+         whose only subject is that sphere it was one frame too many: a
+         rounded rectangle a shade off the background, drawing a line
+         around the thing instead of letting it sit on the black.
+
+         It keeps the width, because a measure is not a box. The ribbon
+         spans this, so the column is also how far the strands reach. */
+      .note{width:min(100%,560px)}
       /* The app's portrait and the app's type, laid across rather than
          down. Stacked, the header cost about 150px of card before the orb
          got any, and on a share page the orb is the thing somebody came
@@ -276,7 +282,11 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
 
       <div class="after">
         <p>R&Ouml;ST. Vocal media, not social media.</p>
-        <a class="pill" id="want" href="/">Get early access</a>
+        <!-- Not "/". Somebody who has just listened to a stranger's voice
+             note and pressed this is asking for one thing, and the home
+             page's job is then to not make them look for it. Every other
+             page on the site already links to #early; this one did not. -->
+        <a class="pill" id="want" href="/#early">Get early access</a>
       </div>
     </main>
 
