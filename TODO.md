@@ -13,8 +13,16 @@ broken. What follows is what stands between it and being finished.
 ### 1. Privacy and terms still want a read by somebody qualified
 
 The entity gaps are gone. What remains is the part no amount of care
-here substitutes for: **12 holds on `/privacy` and 8 on `/terms`**,
+here substitutes for: **17 marks on `/privacy` and 8 on `/terms`**,
 each one a question about the product rather than about the operator.
+
+Two of the privacy ones are now sharper than they were. §5 no longer
+gestures at special-category data in general: it says that Connect
+holds a self-declared gender and who somebody wants to meet, that the
+pair reveals sexual orientation, and that the condition relied on is
+explicit consent given when Connect is switched on. That is a specific
+claim for a solicitor to agree with or not, which is more use than a
+general one.
 
 They cluster:
 
@@ -143,20 +151,56 @@ moderation load and who the app attracts.
 
 ## Carried over from the app side
 
-### 8. Public playback at `/r/<code>`
+### 8. ~~Public playback at `/r/<code>`~~ - done
 
-A shared link should play one voice note and offer the app. Nothing in
-the database is readable by an anonymous visitor today, and the audio
-sits in a private bucket, both deliberately. Needs either an RPC
-granted to `anon` or an Edge Function minting short-lived signed URLs.
-The Edge Function is probably right, because the signed URL has to be
-minted somewhere privileged anyway.
+Shipped and verified against production. The storage policy bug is
+fixed app-side: a policy's `USING` clause runs as the calling role, so
+the old one joined three tables `anon` has no policy on and could never
+match. The check now lives in a `security definer` function.
 
-**Connect must never be reachable from the web.** A feed on the web is
-a second product to keep in step and it sidesteps every age-assurance
-control the app has.
+### 9. The age check, written and waiting
 
-### 9. The share funnel's legal basis
+**Do not publish any of this as live.** The app has built it, the
+provider account is still under review, and the policy must not claim
+a control that is not switched on.
+
+**go.cam**, operated by **GSI Development SAS**. Certified under the UK
+Age Check Certification Scheme: IEEE 2089.1-2024 Annex A, face age
+estimation, Basic Level of Confidence, issued 19 October 2026, expires
+19 October 2028, active. The register entry is under the company name
+rather than the brand, which matters when anybody goes looking.
+
+Three things change the week it ships, and they should be drafted
+before rather than after:
+
+- **§2 currently says "No selfies. No identity documents. No
+  third-party age-estimation service."** The first two stay true: the
+  model runs on the person's own device and no image is uploaded. The
+  third becomes false. go.cam is a third party and a processor, because
+  it receives the result even though it never receives the picture.
+- **§9 and §11 gain a processor in France.** That is a transfer out of
+  the UK into the EEA, the same shape as the Supabase hosting in
+  Ireland, and §11's CONFIRM hold should be answered at the same time.
+- **The DPIA moves from "likely required" to required.**
+
+### 10. The privacy policy has been re-written and its date has not moved
+
+§3, §5 and §6 changed materially on 20 December: Connect now collects a
+self-declared gender, who somebody wants to meet, and a coarse
+location, and §5 now says so specifically instead of gesturing at
+special-category data in general.
+
+The stamp still reads **18 November 2026**, and that is now wrong in
+the one direction this project has said it cares about. Moving it is
+not a website-only decision: `src/lib/policies.ts` in the app records
+the version against every sign-up, so a new date means the app's
+constant moves with it and existing acceptances point at a superseded
+version.
+
+Worth doing in one go with whoever reviews the document, rather than
+twice.
+
+### 11. The share funnel's legal basis
 
 `/r/<id>` now counts four things (opened, played, heard out, wanted
 the app) and `/admin` draws them against shares sent. The design is
@@ -175,7 +219,7 @@ it.
 Worth knowing it undercounts on purpose: the page reports from the
 browser, so a WhatsApp link preview fetching the card is not an open.
 
-### 10. The storage purge sweep has never run against a real queue
+### 12. The storage purge sweep has never run against a real queue
 
 Deployed and scheduled weekly, Sunday 04:17 UTC. Deleting an account
 from `/delete` leaves the audio in the bucket until it runs. Worth one
@@ -185,12 +229,12 @@ real deletion and then:
 select count(*) from public.pending_storage_purges where purged_at is null;
 ```
 
-### 11. Play Console Data safety form
+### 13. Play Console Data safety form
 
 It has to point at `https://rost.fyi/delete`. The page existing is not
 the whole requirement.
 
-### 12. A Gmail filter on the `To:` address
+### 14. A Gmail filter on the `To:` address
 
 So mail to `safety@rost.fyi` labels itself rather than landing in the
 same place as everything else.
