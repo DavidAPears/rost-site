@@ -73,10 +73,18 @@ neither does anything:
   file that looks right and verifies nothing.
 - `apple-app-site-association` has **no `.json` extension** and must be
   served as `Content-Type: application/json` with no redirect.
-- `app.json` in the mobile repo has neither `associatedDomains` nor
-  `intentFilters` yet. A site file without the app config does nothing;
-  app config without the site file makes Android show a "which app?"
-  chooser instead of verifying silently.
+- **The app side is done.** `app.json` declares
+  `ios.associatedDomains: ["applinks:rost.fyi", "applinks:www.rost.fyi"]`
+  and an Android intent filter with `autoVerify: true` for `https://rost.fyi/r/*`
+  and the `www` host, package `com.rost.app`. Both hosts resolve and both
+  serve the page, so nothing is waiting on them.
+
+  That means the current state is the worse of the two halves: the app is
+  asking Android to verify a domain that returns 404 for the file it checks,
+  so verification fails and the link opens in a browser. It is the correct
+  fallback and nothing is broken, but it is not neutral either. **These two
+  files are now the only thing between a shared link and the app opening
+  it.**
 
 This is the largest growth lever in the product. Sharing a voice note
 today shares a sentence and no link at all.
