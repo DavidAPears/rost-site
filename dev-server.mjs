@@ -62,8 +62,15 @@ createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.end(body);
   } catch {
+    /* The same page Vercel serves for an unmatched path, so a 404 can be
+       looked at locally rather than only in production. */
     res.statusCode = 404;
-    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.end('Not found: ' + path);
+    res.setHeader('Content-Type', TYPES['.html']);
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      res.end(await readFile(join(ROOT, '404.html')));
+    } catch {
+      res.end('Not found: ' + path);
+    }
   }
 }).listen(PORT, () => console.log(`rost.fyi on http://localhost:${PORT}  (/r/<id> runs the function)`));

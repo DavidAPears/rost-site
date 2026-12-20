@@ -18,7 +18,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/assets/site.css?v=2026-12-20a" />
+    <link rel="stylesheet" href="/assets/site.css?v=2026-12-20b" />
   </head>
 
   <body>
@@ -77,52 +77,80 @@
           <div id="tab-stats">
           <div class="tiles" id="tiles"></div>
 
+          <!-- Order is deliberate. Growth and retention answer "is this
+               working"; the journey answers "which part"; lengths and
+               capacity are health checks. Capacity is last because it is
+               the only section that is about the bill rather than the
+               product. -->
           <div class="panel">
-            <h2>How far people get</h2>
-            <p>One row per person per milestone, the first time they reach it.
-            Counts only: there is no version of this that returns who.</p>
-            <div class="funnel" id="funnel"></div>
+            <h2>Shares<button type="button" class="tip" aria-expanded="false"
+              aria-label="What the share steps mean"><span aria-hidden="true">?</span>
+              <span class="tipbox" role="tooltip">A share sent from the app, and what
+              happened to the link afterwards. <b>Sent</b> has counted since the
+              beginning; the other four are reported by the shared page and only
+              count from the day it started reporting, so an early open rate under
+              one is the website being younger than the share button. Opens can run
+              <em>ahead</em> of sends, which is good news rather than an error: a
+              forwarded link is an open with no send behind it. Opens, never
+              openers &mdash; nothing identifying is recorded, so one person opening
+              twice and two people opening once are the same number.</span></button></h2>
+            <p>The only loop in this product that grows it.</p>
+            <div class="funnelshape" id="shares"></div>
           </div>
 
           <div class="panel">
-            <h2>What a share did</h2>
-            <p>The only loop in this product that grows it. Sent is the app's
-            share button and has counted since the beginning; the other four
-            are reported by <code>rost.fyi/r/&lt;id&gt;</code> and only count
-            from the day that page started reporting them, so an open rate
-            under one early on is the website being younger than the share
-            button rather than a share nobody opened.</p>
-            <p>Opens, never openers. Nothing identifying is recorded, so one
-            person opening a link twice and two people opening it once are
-            the same two numbers.</p>
-            <p>Opens can run ahead of sends, and that is the good news rather
-            than an error: the app's share button is the only thing that
-            counts a send, so a link somebody forwards, or pastes straight
-            into a browser, is an open with no send behind it.</p>
-            <div class="funnel" id="shares"></div>
+            <h2>Coming back<button type="button" class="tip" aria-expanded="false"
+              aria-label="How retention is measured"><span aria-hidden="true">?</span>
+              <span class="tipbox" role="tooltip">Of the people who finished signing
+              up in a given week, how many made a recording or sent a message between
+              one and eight days later. The signup day itself does not count &mdash;
+              doing something during signup is not coming back. The newest week is
+              always understated because its people have not had their eight days
+              yet, so it is drawn in grey.</span></button></h2>
+            <p>The only number here that answers &ldquo;is it any good&rdquo; rather
+            than &ldquo;how much of it is there&rdquo;.</p>
+            <div class="rings" id="cohorts"></div>
           </div>
 
           <div class="panel">
-            <h2>Recording lengths</h2>
-            <p>Against a thirty second ceiling. Anything over it means
-            something is wrong rather than that somebody was chatty.</p>
-            <div class="funnel" id="lengths"></div>
+            <h2>The journey<button type="button" class="tip" aria-expanded="false"
+              aria-label="Why this is not one funnel"><span aria-hidden="true">?</span>
+              <span class="tipbox" role="tooltip">One row per person per milestone,
+              the first time they reach it. Counts only: there is no version of this
+              that returns who. It is drawn as four paths rather than one ladder
+              because that is what it is &mdash; somebody can message on Connect
+              without ever posting to Discover, so a single descending bar chart
+              reads those as drop-off when they are simply different
+              products.</span></button></h2>
+            <p>Everybody comes through the same door and then goes one of four ways.
+            Each figure is that milestone as a share of everybody who got through the
+            door.</p>
+            <div id="journey"></div>
           </div>
 
           <div class="panel">
-            <h2>Coming back</h2>
-            <p>People who finished signing up in a given week, and how many
-            did something between one and eight days later. The newest week
-            is always understated, because its people have not had their
-            eight days yet.</p>
-            <div class="funnel" id="cohorts"></div>
+            <h2>Recording lengths<button type="button" class="tip" aria-expanded="false"
+              aria-label="Why thirty seconds matters"><span aria-hidden="true">?</span>
+              <span class="tipbox" role="tooltip">Thirty seconds is the recording
+              ceiling the app enforces. Anything in the last column got past it,
+              which means something is wrong rather than that somebody was chatty
+              &mdash; that is why it is red.</span></button></h2>
+            <p>Where the voice notes actually land against the thirty second ceiling.</p>
+            <div class="cols" id="lengths"></div>
+            <div class="collabels" id="lengthlabels"></div>
           </div>
 
           <div class="panel">
-            <h2>Capacity</h2>
-            <p>Against the free tier, from
-            <code>FREE_TIER</code> in <code>src/lib/capacity.ts</code>.</p>
-            <div class="funnel" id="capacity"></div>
+            <h2>Capacity<button type="button" class="tip" aria-expanded="false"
+              aria-label="Where these limits come from"><span aria-hidden="true">?</span>
+              <span class="tipbox" role="tooltip">The two free tier limits this
+              product actually pushes against, from <code>FREE_TIER</code> in
+              <code>src/lib/capacity.ts</code>. Audio is what the recordings weigh,
+              not how many there are. The database figure is the whole Postgres
+              instance, feed included.</span></button></h2>
+            <p>Against the free tier. Nothing here costs anything until one of these
+            fills.</p>
+            <div class="gauges" id="capacity"></div>
           </div>
 
           </div>
@@ -226,6 +254,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"></script>
+    <script src="/assets/icons.js?v=2026-12-20b"></script>
     <script src="/assets/supabase.js"></script>
     <script src="/assets/reveal.js" defer></script>
     <script>
@@ -241,142 +270,301 @@
 
       /* The order the funnel is read in, which is not the enum's order and
          not alphabetical. It is roughly how a person moves through the app. */
-      var ORDER = ['onboarded','posted','broadcast','connect_on','messaged',
-                   'room_joined','room_made','commissioned','delivered'];
-      var LABEL = {
-        onboarded:'Onboarded', posted:'Posted', broadcast:'Broadcast',
-        connect_on:'Connect on', messaged:'Messaged', room_joined:'Joined a room',
-        room_made:'Made a room', commissioned:'Commissioned', delivered:'Delivered',
-      };
+      var ic = function (n, c) { return (window.ROST_ICONS || {}).svg
+        ? window.ROST_ICONS.svg(n, c || 'ic') : ''; };
 
-      function drawFunnel(rows) {
-        var by = {};
-        rows.forEach(function (r) { by[r.milestone] = r.people; });
-        var top = Math.max.apply(null, ORDER.map(function (k) { return by[k] || 0; }).concat([1]));
-        var base = by.onboarded || 0;
-
-        el('funnel').innerHTML = ORDER.map(function (k) {
-          var n = by[k] || 0;
-          var pct = base ? Math.round((n / base) * 100) : 0;
-          return '<div class="rung">' +
-            '<span class="name">' + LABEL[k] + '</span>' +
-            '<span class="track"><span class="bar" style="width:' +
-              (top ? (n / top) * 100 : 0).toFixed(1) + '%"></span></span>' +
-            '<span class="val">' + n +
-              (k === 'onboarded' ? '' : ' <span class="pct">' + pct + '%</span>') +
-            '</span></div>';
-        }).join('');
-
-      }
+      /* A tooltip is a button so it works on a touch screen, where there
+         is no hover and an explanation that only appears on one does not
+         exist at all. Hover and keyboard focus are CSS; this is the tap. */
+      document.addEventListener('click', function (e) {
+        var t = e.target.closest('.tip');
+        document.querySelectorAll('.tip[aria-expanded="true"]').forEach(function (o) {
+          if (o !== t) o.setAttribute('aria-expanded', 'false');
+        });
+        if (!t) return;
+        e.preventDefault();
+        t.setAttribute('aria-expanded', t.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.tip[aria-expanded="true"]')
+          .forEach(function (o) { o.setAttribute('aria-expanded', 'false'); });
+      });
 
       function bytes(n) {
         if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GB';
         if (n >= 1048576) return (n / 1048576).toFixed(0) + ' MB';
         return (n / 1024).toFixed(0) + ' KB';
       }
-      function rungs(rows) {
-        var top = Math.max.apply(null, rows.map(function (r) { return r.of || r.n; }).concat([1]));
-        return rows.map(function (r) {
-          var ceiling = r.of || top;
-          return '<div class="rung"><span class="name">' + r.name + '</span>' +
-            '<span class="track"><span class="bar" style="width:' +
-              (ceiling ? Math.min(100, (r.n / ceiling) * 100) : 0).toFixed(1) + '%"></span></span>' +
-            '<span class="val">' + r.label +
-              (r.note ? ' <span class="pct">' + r.note + '</span>' : '') +
-            '</span></div>';
-        }).join('');
+
+      /* ---------- tiles ---------- */
+      /* Mark, figure, name, note — in that order, so the eye lands on the
+         number. Every one carries a tooltip because several of these are
+         not what their label suggests: "Spoke this week" counts people
+         and "Recordings" counts recordings, which is the kind of thing
+         that gets silently misread for a year. */
+      function tile(o) {
+        return '<div class="tile' + (o.warn ? ' warn' : '') + '">' +
+          '<span class="top">' + ic(o.icon) +
+            '<button type="button" class="tip" aria-expanded="false" aria-label="What ' +
+            esc(o.name) + ' counts"><span aria-hidden="true">?</span>' +
+            '<span class="tipbox" role="tooltip">' + o.tip + '</span></button></span>' +
+          '<span class="v">' + o.value + '</span>' +
+          '<span class="k">' + esc(o.name) + '</span>' +
+          (o.note ? '<span class="n">' + o.note + '</span>' : '') +
+          '</div>';
       }
 
       function drawCounts(c) {
-        el('tiles').innerHTML =
-          '<div class="tile"><span class="k">Accounts</span><span class="v">' + c.accounts +
-            '</span><span class="n">' + c.accounts_new_7d + ' in the last week</span></div>' +
-          '<div class="tile"><span class="k">Spoke this week</span><span class="v">' + c.active_7d +
-            '</span><span class="n">recorded or messaged in 7 days</span></div>' +
-          '<div class="tile"><span class="k">Recordings</span><span class="v">' + c.recordings +
-            '</span><span class="n">' + bytes(c.audio_bytes) + ' of audio</span></div>' +
-          '<div class="tile"><span class="k">Messages</span><span class="v">' + c.messages +
-            '</span><span class="n">' + c.messages_7d + ' in the last week</span></div>' +
-          '<div class="tile"><span class="k">Rooms</span><span class="v">' + c.rooms +
-            '</span><span class="n">' + c.posts + ' posts on Discover</span></div>' +
-          '<div class="tile"><span class="k">Open reports</span><span class="v">' + c.reports_open +
-            '</span><span class="n">nothing reads these yet</span></div>';
+        el('tiles').innerHTML = [
+          tile({ icon:'people', name:'Accounts', value:c.accounts,
+                 note:c.accounts_new_7d + ' in the last week',
+                 tip:'Every profile ever created, whether or not it has ever ' +
+                     'recorded anything. Deleting an account removes it from here.' }),
+          tile({ icon:'pulse', name:'Spoke this week', value:c.active_7d,
+                 note:'people, in the last 7 days',
+                 tip:'<b>People</b>, not recordings, and only the <b>last seven ' +
+                     'days</b>. Somebody counts if they recorded or sent a message. ' +
+                     'Nothing here records a login, so a person who opened the app ' +
+                     'and only listened is not counted.' }),
+          tile({ icon:'mic', name:'Recordings', value:c.recordings,
+                 note:c.recordings_7d + ' this week &middot; ' + bytes(c.audio_bytes),
+                 tip:'<b>Recordings</b>, not people, and <b>all time</b>, not this ' +
+                     'week &mdash; which is the difference between this and the tile ' +
+                     'before it. Every voice recording still on the platform, of ' +
+                     'every kind.' }),
+          tile({ icon:'share-social', name:'Shares', value:c.shares,
+                 note:c.shares_note,
+                 tip:'Times somebody pressed share in the app. What happened to ' +
+                     'those links afterwards is the Shares section below.' }),
+          tile({ icon:'chatbubbles', name:'Messages', value:c.messages,
+                 note:c.messages_7d + ' in the last week',
+                 tip:'Voice messages sent to a person and committed &mdash; a ' +
+                     'recording abandoned before sending is not one.' }),
+          tile({ icon:'planet', name:'Rooms', value:c.rooms,
+                 note:c.posts + ' posts on Discover',
+                 tip:'Communities that exist, however quiet. The note beside it is ' +
+                     'published Discover posts, which is a different thing counted ' +
+                     'here because both are about the public side of the app.' }),
+          tile({ icon:'hourglass', name:'Waiting', value:c.waiting,
+                 note:'on the launch list',
+                 tip:'Email addresses given on rost.fyi to hear when London opens. ' +
+                     'A count, never the addresses: this page has no way to read ' +
+                     'them and no version of it that does.' }),
+          tile({ icon:'flag', name:'Open reports', value:c.reports_open,
+                 warn:c.reports_open > 0,
+                 note:c.reports_open ? 'needs somebody' : 'nothing waiting',
+                 tip:'Safety reports in the <b>open</b> state. They are read in the ' +
+                     'Reports tab, which is behind a second phrase.' }),
+        ].join('');
 
-        /* The two free tier limits this product actually pushes against,
-           from FREE_TIER in src/lib/capacity.ts. */
-        el('capacity').innerHTML = rungs([
-          { name: 'Audio storage', n: c.audio_bytes, of: 1073741824,
-            label: bytes(c.audio_bytes),
-            note: Math.round((c.audio_bytes / 1073741824) * 100) + '% of 1 GB' },
-          { name: 'Database', n: c.database_bytes, of: 524288000,
-            label: bytes(c.database_bytes),
-            note: Math.round((c.database_bytes / 524288000) * 100) + '% of 500 MB' },
-        ]);
+        /* ---------- capacity ---------- */
+        /* A vinyl record filling up, and a database filling up. Both are
+           quotas, and a quota is a thing with a bottom and a top rather
+           than a bar sitting on a line. */
+        var AUDIO_MAX = 1073741824, DB_MAX = 524288000;
+        el('capacity').innerHTML =
+          vinyl(c.audio_bytes, AUDIO_MAX) + drum(c.database_bytes, DB_MAX);
       }
 
-      /* Every rung is measured against shares sent, not against the rung
-         above it. Each step as a fraction of the whole is the number worth
-         watching — "half the people who opened it pressed play" flatters a
-         link nobody opened. */
+      /* Lime groove sweeping round a black record. The sweep is the
+         fraction used, so a full gauge is a full revolution. */
+      function vinyl(used, max) {
+        var p = Math.max(0, Math.min(1, used / max));
+        var r = 34, cx = 44, cy = 44, circ = 2 * Math.PI * r;
+        return '<div class="gauge">' +
+          '<svg viewBox="0 0 88 88" role="img" aria-label="Audio storage, ' +
+            Math.round(p * 100) + ' per cent of the free tier">' +
+            '<circle cx="44" cy="44" r="40" fill="#07100E"/>' +
+            [30, 25, 20].map(function (g) {
+              return '<circle cx="44" cy="44" r="' + g + '" fill="none" ' +
+                     'stroke="rgba(247,247,241,0.10)" stroke-width="1"/>';
+            }).join('') +
+            '<circle cx="44" cy="44" r="11" fill="#E6FF4D" opacity="0.9"/>' +
+            '<circle cx="44" cy="44" r="2.5" fill="#07100E"/>' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" ' +
+              'stroke="rgba(247,247,241,0.08)" stroke-width="5"/>' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" ' +
+              'stroke="#E6FF4D" stroke-width="5" stroke-linecap="round" ' +
+              'stroke-dasharray="' + (p * circ).toFixed(2) + ' ' + circ.toFixed(2) + '" ' +
+              'transform="rotate(-90 44 44)"/>' +
+          '</svg>' +
+          '<span class="readout"><em>Audio storage</em><b>' + bytes(used) + '</b>' +
+            '<span>' + pctOf(p) + ' of 1 GB</span></span>' +
+        '</div>';
+      }
+
+      /* Three stacked cylinders, filling from the bottom disc up. */
+      function drum(used, max) {
+        var p = Math.max(0, Math.min(1, used / max));
+        var top = 10, bot = 78, fill = bot - (bot - top) * p;
+        return '<div class="gauge">' +
+          '<svg viewBox="0 0 88 88" role="img" aria-label="Database, ' +
+            Math.round(p * 100) + ' per cent of the free tier">' +
+            '<defs><clipPath id="drumclip">' +
+              '<path d="M14 18 a30 8 0 0 1 60 0 v52 a30 8 0 0 1 -60 0 z"/>' +
+            '</clipPath></defs>' +
+            '<path d="M14 18 a30 8 0 0 1 60 0 v52 a30 8 0 0 1 -60 0 z" fill="#07100E"/>' +
+            '<rect x="10" y="' + fill.toFixed(1) + '" width="68" height="88" ' +
+              'fill="#E6FF4D" opacity="0.85" clip-path="url(#drumclip)"/>' +
+            ['18', '44'].map(function (y) {
+              return '<ellipse cx="44" cy="' + y + '" rx="30" ry="8" fill="none" ' +
+                     'stroke="rgba(247,247,241,0.16)" stroke-width="1.5"/>';
+            }).join('') +
+            '<path d="M14 18 a30 8 0 0 1 60 0 v52 a30 8 0 0 1 -60 0 z" fill="none" ' +
+              'stroke="rgba(247,247,241,0.22)" stroke-width="1.5"/>' +
+            '<ellipse cx="44" cy="18" rx="30" ry="8" fill="none" ' +
+              'stroke="rgba(247,247,241,0.3)" stroke-width="1.5"/>' +
+          '</svg>' +
+          '<span class="readout"><em>Database</em><b>' + bytes(used) + '</b>' +
+            '<span>' + pctOf(p) + ' of 500 MB</span></span>' +
+        '</div>';
+      }
+
+      /* Under a tenth of a per cent still reads as something rather than
+         as zero, because "0% of 1 GB" looks like nothing is stored. */
+      function pctOf(p) {
+        if (p > 0 && p < 0.01) return '<0.1%';
+        return (p < 0.1 ? (p * 100).toFixed(1) : String(Math.round(p * 100))) + '%';
+      }
+
+      /* ---------- the journey ---------- */
+      /* Four paths off one gate, not one ladder. Somebody can message on
+         Connect having never posted to Discover, and the old descending
+         bar chart drew that as drop-off: Posted 0, Messaged 1, read top
+         to bottom as if the second were a subset of the first. */
+      var LANES = [
+        { name:'Discover', icon:'musical-notes',
+          steps:[['posted','Posted a note'], ['broadcast','Broadcast to followers']] },
+        { name:'Rooms', icon:'planet',
+          steps:[['room_joined','Joined one'], ['room_made','Started one']] },
+        { name:'Connect', icon:'chatbubbles',
+          steps:[['connect_on','Turned it on'], ['messaged','Messaged somebody']] },
+        { name:'Create', icon:'disc',
+          steps:[['commissioned','Commissioned'], ['delivered','Delivered']] },
+      ];
+
+      function drawJourney(rows) {
+        var by = {};
+        rows.forEach(function (r) { by[r.milestone] = r.people; });
+        var base = by.onboarded || 0;
+
+        el('journey').innerHTML =
+          '<div class="gate">' + ic('people') +
+            '<span><b>' + base + '</b>' +
+            '<span>finished signing up &mdash; everything below is a share of this</span>' +
+            '</span></div>' +
+          '<div class="lanes">' + LANES.map(function (lane) {
+            return '<div class="lane"><h3>' + ic(lane.icon) + esc(lane.name) + '</h3>' +
+              lane.steps.map(function (st) {
+                var n = by[st[0]] || 0;
+                var pct = base ? Math.round((n / base) * 100) : 0;
+                return '<div class="wrap"><div class="step">' +
+                  '<span class="sname">' + esc(st[1]) + '</span>' +
+                  '<span class="snum">' + n +
+                    (base ? '<small>' + pct + '%</small>' : '') + '</span></div>' +
+                  '<div class="meter">' +
+                    (n ? '<i style="width:' + Math.max(pct, 2) + '%"></i>' : '') +
+                  '</div></div>';
+              }).join('') +
+            '</div>';
+          }).join('') + '</div>';
+      }
+
+      /* ---------- shares ---------- */
+      /* Trapezoids: each step is as wide as its own number at the top and
+         as wide as the next one at the bottom, so the narrowing between
+         two steps is drawn rather than left to be worked out. */
       function drawShares(f) {
         var sent = f.sent || 0;
+        var rows = [
+          ['Sent', sent, f.sent_7d + ' this week'],
+          ['Opened', f.opened, weekly(f.opened_7d)],
+          ['Played', f.played, weekly(f.played_7d)],
+          ['Heard out', f.finished, ''],
+          ['Wanted the app', f.wanted, ''],
+        ];
+        /* The ceiling is the biggest number present, not sends: a
+           forwarded link is an open with no send behind it, so opens
+           legitimately run ahead and a funnel scaled to sends alone would
+           sit pinned at full width saying nothing. */
+        var top = Math.max.apply(null, rows.map(function (r) { return r[1] || 0; }).concat([1]));
+        function w(n) { return Math.max(3, ((n || 0) / top) * 100); }
 
-        /* The ceiling is the larger of sent and opened, not sent.
-           A link can be opened without the app's share button ever
-           counting it — somebody forwards the URL, or it is pasted
-           straight into a browser — so opens legitimately run ahead of
-           sends, and a bar measured against sends alone would sit pinned
-           at full width telling you nothing. */
-        var ceiling = Math.max(sent, f.opened || 0);
+        el('shares').innerHTML = rows.map(function (r, i) {
+          var next = rows[i + 1];
+          var a = w(r[1]), b = next ? w(next[1]) : w(r[1]) * 0.94;
+          var t = i / (rows.length - 1);
+          return '<div class="fstep">' +
+            '<span class="flabel">' + esc(r[0]) + '</span>' +
+            '<span class="fbody"><span class="shape" style="' +
+              '--a:' + a.toFixed(1) + '%;--b:' + b.toFixed(1) + '%;' +
+              '--from:' + mix(t) + ';--to:' + mix(t + 1 / (rows.length - 1)) + '"></span></span>' +
+            '<span class="fval">' + (r[1] || 0) +
+              '<small>' + against(r[1], sent, i) + (r[2] ? ' &middot; ' + r[2] : '') +
+              '</small></span>' +
+          '</div>';
+        }).join('');
 
-        /* Over 100% is the good news, not an error: one share that gets
-           forwarded is several opens. Said as a ratio rather than a
-           percentage, because "250% of sent" reads like a bug. */
-        function against(n) {
-          if (!sent) return 'no shares sent yet';
-          return n > sent ? (n / sent).toFixed(1) + '\u00d7 per share'
+        function weekly(n) { return n ? n + ' this week' : ''; }
+        function against(n, sent, i) {
+          if (i === 0) return 'from the app';
+          if (!sent) return 'no sends yet';
+          return n > sent ? (n / sent).toFixed(1) + '× per share'
                           : Math.round((n / sent) * 100) + '% of sent';
         }
-        function andWeek(n) { return n ? ', ' + n + ' this week' : ''; }
-
-        el('shares').innerHTML = rungs([
-          { name: 'Shared', n: sent, of: ceiling, label: String(sent),
-            note: f.sent_7d + ' in the last week' },
-          { name: 'Opened', n: f.opened, of: ceiling, label: String(f.opened),
-            note: against(f.opened) + andWeek(f.opened_7d) },
-          { name: 'Played', n: f.played, of: ceiling, label: String(f.played),
-            note: against(f.played) + andWeek(f.played_7d) },
-          { name: 'Heard out', n: f.finished, of: ceiling, label: String(f.finished),
-            note: against(f.finished) },
-          { name: 'Wanted the app', n: f.wanted, of: ceiling, label: String(f.wanted),
-            note: against(f.wanted) },
-        ]);
       }
 
+      /* Lime at the mouth to mint at the spout, the same two colours the
+         waveform uses for played audio. */
+      function mix(t) {
+        t = Math.max(0, Math.min(1, t));
+        var a = [0xE6, 0xFF, 0x4D], b = [0x37, 0xDC, 0xCB];
+        return 'rgb(' + a.map(function (v, i) {
+          return Math.round(v + (b[i] - v) * t);
+        }).join(',') + ')';
+      }
+
+      /* ---------- recording lengths ---------- */
       function drawLengths(rows) {
         var total = rows.reduce(function (a, r) { return a + r.recordings; }, 0);
-        el('lengths').innerHTML = rungs(rows.map(function (r) {
-          return { name: r.bucket, n: r.recordings, of: total || 1,
-                   label: String(r.recordings),
-                   note: total ? Math.round((r.recordings / total) * 100) + '%' : '' };
-        }));
+        var top = Math.max.apply(null, rows.map(function (r) { return r.recordings; }).concat([1]));
+        el('lengths').innerHTML = rows.map(function (r) {
+          var over = r.lower_seconds >= 30;
+          return '<div class="col' + (over ? ' over' : '') + '">' +
+            '<span class="cval">' + r.recordings + '</span>' +
+            '<span class="cbar" style="height:' +
+              (r.recordings ? Math.max(3, (r.recordings / top) * 100) : 0.8).toFixed(1) +
+              '%"></span></div>';
+        }).join('');
+        el('lengthlabels').innerHTML = rows.map(function (r) {
+          return '<span class="clab">' + esc(r.bucket) +
+            (total ? '<br>' + Math.round((r.recordings / total) * 100) + '%' : '') +
+            '</span>';
+        }).join('');
       }
 
+      /* ---------- coming back ---------- */
       function drawCohorts(rows) {
         if (!rows.length) {
           el('cohorts').innerHTML = '<p style="color:var(--dim);margin:0">' +
             'Nobody has finished signing up yet, so there is no cohort to follow.</p>';
           return;
         }
-        el('cohorts').innerHTML = rungs(rows.map(function (r) {
+        var newest = rows.reduce(function (a, r) {
+          return !a || new Date(r.week_start) > new Date(a.week_start) ? r : a;
+        }, null);
+        el('cohorts').innerHTML = rows.map(function (r) {
+          var pct = r.arrived ? Math.round((r.returned / r.arrived) * 100) : 0;
           var d = new Date(r.week_start);
-          return {
-            name: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
-            n: r.returned, of: r.arrived || 1,
-            label: r.returned + ' of ' + r.arrived,
-            note: r.arrived ? Math.round((r.returned / r.arrived) * 100) + '%' : '',
-          };
-        }));
+          var partial = r === newest;
+          return '<div class="ring' + (partial ? ' partial' : '') + '"' +
+            (partial ? ' title="Still counting — this week\'s people have not had their eight days yet"' : '') +
+            '><span class="dial" style="--p:' + pct + '"><b>' + pct + '%</b></span>' +
+            '<span class="when">' +
+              d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</span>' +
+            '<span class="of">' + r.returned + ' of ' + r.arrived + '</span></div>';
+        }).join('');
       }
 
       /* Reports carry free text somebody else wrote. None of it goes near
@@ -635,27 +823,30 @@
         if (bad.length) {
           say(el('dash-error'), 'Could not read some of the numbers: ' + bad[0].error.message);
         }
-        if (out[0].data) drawFunnel(out[0].data);
-        /* One row, or none at all if the caller is not staff. */
-        if (out[1].data && out[1].data[0]) drawCounts(out[1].data[0]);
-        if (out[2].data) drawLengths(out[2].data);
+
+        /* One row each, or none at all if the caller is not staff. */
+        var counts = (out[1].data || [])[0];
+        var share = (out[5].data || [])[0];
+
+        /* The tiles are drawn once, from three sources, rather than being
+           appended to afterwards. Appending made the order depend on which
+           request finished first, which is how "Waiting" and "Shares" ended
+           up orphaned on a second row below everything else. */
+        if (counts) {
+          drawCounts(Object.assign({}, counts, {
+            /* A count, never the addresses. This page has no way to read
+               them and no version of it that does. */
+            waiting: typeof out[4].data === 'number' ? out[4].data : 0,
+            shares: share ? share.sent : 0,
+            shares_note: share
+              ? (share.sent ? share.sent_7d + ' in the last week' : 'none yet')
+              : 'unavailable',
+          }));
+        }
+        if (out[0].data) drawJourney(out[0].data);
+        if (share) drawShares(share);
         if (out[3].data) drawCohorts(out[3].data);
-        /* A count, never the addresses. The dashboard has no business
-           holding everybody's email. */
-        if (typeof out[4].data === 'number') {
-          el('tiles').insertAdjacentHTML('beforeend',
-            '<div class="tile"><span class="k">Waiting</span><span class="v">' +
-            out[4].data + '</span><span class="n">on the launch list</span></div>');
-        }
-        /* One row, or none if the caller is not staff. */
-        if (out[5].data && out[5].data[0]) {
-          var f = out[5].data[0];
-          drawShares(f);
-          el('tiles').insertAdjacentHTML('beforeend',
-            '<div class="tile"><span class="k">Shares</span><span class="v">' + f.sent +
-              '</span><span class="n">' + f.played + ' played, ' +
-              (f.sent ? Math.round((f.played / f.sent) * 100) + '%' : '0%') + '</span></div>');
-        }
+        if (out[2].data) drawLengths(out[2].data);
       }
 
       async function refresh() {

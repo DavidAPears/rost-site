@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nothing here. R&Ouml;ST</title>
+
+    <meta name="description" content="That page does not exist on R&Ouml;ST." />
+    <!-- A 404 that gets indexed is a 404 somebody else can find. -->
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#040B0A" />
+    <link rel="icon" href="/assets/icon.png" />
+    <link rel="apple-touch-icon" href="/assets/icon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/site.css?v=2026-12-20b" />
+
+    <style>
+      /* A dropped signal rather than a broken page. The wordmark splits
+         into its red and cyan channels and slips, the way a voice does
+         when the line goes — which is the only joke this site is allowed
+         to make, because it is a joke about audio. */
+      .lost{min-height:76svh;display:flex;flex-direction:column;align-items:center;
+            justify-content:center;text-align:center;gap:clamp(18px,2.6vw,28px);
+            padding:clamp(40px,8vw,96px) var(--pad)}
+      .glitch{position:relative;font-family:"Space Grotesk",Inter,sans-serif;
+              font-weight:700;letter-spacing:-0.04em;line-height:0.86;
+              font-size:clamp(5rem,22vw,13rem);color:var(--lime);
+              text-shadow:0 0 44px rgba(230,255,77,0.18)}
+      .glitch::before,.glitch::after{
+        content:attr(data-text);position:absolute;inset:0;pointer-events:none;
+      }
+      .glitch::before{color:#FF6B5A;mix-blend-mode:screen;animation:slipA 3.4s steps(1) infinite}
+      .glitch::after{color:#37DCCB;mix-blend-mode:screen;animation:slipB 3.4s steps(1) infinite}
+      @keyframes slipA{
+        0%,92%,100%{transform:none;clip-path:inset(0 0 100% 0)}
+        93%{transform:translate(-5px,2px);clip-path:inset(12% 0 58% 0)}
+        95%{transform:translate(4px,-3px);clip-path:inset(62% 0 14% 0)}
+        97%{transform:translate(-3px,1px);clip-path:inset(34% 0 42% 0)}
+      }
+      @keyframes slipB{
+        0%,92%,100%{transform:none;clip-path:inset(0 0 100% 0)}
+        93.5%{transform:translate(5px,-2px);clip-path:inset(48% 0 26% 0)}
+        95.5%{transform:translate(-4px,3px);clip-path:inset(8% 0 72% 0)}
+        98%{transform:translate(3px,-1px);clip-path:inset(70% 0 6% 0)}
+      }
+      /* Somebody who asked their machine to stop moving things gets a
+         still wordmark. The page is not worse for it. */
+      @media (prefers-reduced-motion:reduce){
+        .glitch::before,.glitch::after{animation:none;clip-path:inset(0 0 100% 0)}
+      }
+      .lost h1{font-size:clamp(1.3rem,2.6vw,1.85rem);letter-spacing:-0.02em;margin:0}
+      .lost p{margin:0;color:var(--muted);max-width:46ch;font-size:1.0625rem;line-height:1.55}
+      .lost .go{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+    </style>
+  </head>
+  <body>
+    <main class="lost">
+      <span class="glitch" data-text="404" aria-hidden="true">404</span>
+      <h1>This one dropped out.</h1>
+      <p>There is nothing at that address. It may have moved, or the link may
+      have lost a character somewhere between someone&rsquo;s phone and yours.</p>
+      <div class="go">
+        <a class="pill" href="/">Back to R&Ouml;ST</a>
+        <a class="pill ghost" href="/discover/">See what&rsquo;s on Discover</a>
+      </div>
+    </main>
+
+    <footer>
+      <div class="shell">
+        <div class="foot-grid">
+          <div class="foot-brand">
+            <img class="wordmark" src="/assets/wordmark.png" alt="RÖST" width="420" height="111">
+            <p>Less scrolling. More listening.</p>
+            <p class="where util">18 and over.</p>
+          </div>
+
+          <div class="foot-col">
+            <h2>The app</h2>
+            <ul>
+              <li><a href="/discover">Discover</a></li>
+              <li><a href="/connect">Connect</a></li>
+              <li><a href="/create">Create</a></li>
+            </ul>
+          </div>
+
+          <div class="foot-col">
+            <h2>Company</h2>
+            <ul>
+              <li><a href="/about">About</a></li>
+              <li><a href="/#early">Get early access</a></li>
+              <li><a href="/delete">Delete your account</a></li>
+              <li><a href="/admin">Admin</a></li>
+            </ul>
+          </div>
+
+          <div class="foot-col">
+            <h2>Legal</h2>
+            <ul>
+              <li><a href="/privacy">Privacy</a></li>
+              <li><a href="/terms">Terms</a></li>
+              <li><a href="/child-safety">CSAE Policy</a></li>
+              <li><a href="/community-guidelines">Community Guidelines</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="foot-base">
+          <span>&copy; R&Ouml;ST 2026</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
