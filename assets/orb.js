@@ -7,7 +7,7 @@
  * with one change of ours: the silhouette. beUI's orb grows by under 3% at
  * full voice, which is a shimmer. Ours rests at the same size and swells
  * and throbs to about 1.35 times it, because this is the play button on a
- * page whose only job is a voice — it has to look like it is speaking from
+ * page whose only job is a voice. It has to look like it is speaking from
  * across the room. The search terms are u_activity and `throb`.
  *
  * MIT License, Copyright (c) beUI. Permission is hereby granted, free of

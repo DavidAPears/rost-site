@@ -1,8 +1,8 @@
 /*!
  * The play and pause marks, so the web and the app draw the same button.
  *
- * These are Ionicons `play` and `pause` — the set the app uses, through
- * @expo/vector-icons — read out of the shipped font with opentype.js rather
+ * These are Ionicons `play` and `pause`, the set the app uses, through
+ * @expo/vector-icons, read out of the shipped font with opentype.js rather
  * than redrawn. The site had a bare `<polygon points="1,0 12,6 1,12"/>`,
  * which is a mathematically correct triangle and reads as a razor next to
  * the app's rounded one. The outlines below are the app's, to the curve.
@@ -13,8 +13,8 @@
  * the baseline, so these are shifted down by the descender (448) to land
  * centred in `viewBox="0 0 512 512"`.
  *
- * One file because there are two players on this site — the home page's and
- * the shared note page's — and two copies of an icon is how they stop being
+ * One file because there are two players on this site, the home page's and
+ * the shared note page's, and two copies of an icon is how they stop being
  * the same icon.
  */
 window.ROST_GLYPHS = {
@@ -36,7 +36,7 @@ window.ROST_GLYPHS = {
  * Fills every `<svg data-glyph="play">` on the page.
  *
  * The decorative players inside the mocked-up phone screens have no script
- * of their own and no state to track — they just need the right triangle.
+ * of their own and no state to track. They just need the right triangle.
  */
 window.ROST_GLYPHS.paint = function (root) {
   var marks = window.ROST_GLYPHS;

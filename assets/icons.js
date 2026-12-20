@@ -2,7 +2,7 @@
  * Dashboard icons.
  *
  * Ionicons, read out of the font the app ships through @expo/vector-icons
- * with opentype.js rather than redrawn — the same pipeline and the same
+ * with opentype.js rather than redrawn, by the same pipeline and the same
  * licence as assets/glyphs.js. A number on its own is a number; a number
  * with the right mark beside it is readable at a glance, which is the
  * whole point of a dashboard somebody checks on a phone.

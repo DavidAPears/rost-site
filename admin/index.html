@@ -18,7 +18,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/assets/site.css?v=2026-12-20b" />
+    <link rel="stylesheet" href="/assets/site.css?v=2026-12-20c" />
   </head>
 
   <body>
@@ -77,48 +77,18 @@
           <div id="tab-stats">
           <div class="tiles" id="tiles"></div>
 
-          <!-- Order is deliberate. Growth and retention answer "is this
-               working"; the journey answers "which part"; lengths and
-               capacity are health checks. Capacity is last because it is
-               the only section that is about the bill rather than the
-               product. -->
-          <div class="panel">
-            <h2>Shares<button type="button" class="tip" aria-expanded="false"
-              aria-label="What the share steps mean"><span aria-hidden="true">?</span>
-              <span class="tipbox" role="tooltip">A share sent from the app, and what
-              happened to the link afterwards. <b>Sent</b> has counted since the
-              beginning; the other four are reported by the shared page and only
-              count from the day it started reporting, so an early open rate under
-              one is the website being younger than the share button. Opens can run
-              <em>ahead</em> of sends, which is good news rather than an error: a
-              forwarded link is an open with no send behind it. Opens, never
-              openers &mdash; nothing identifying is recorded, so one person opening
-              twice and two people opening once are the same number.</span></button></h2>
-            <p>The only loop in this product that grows it.</p>
-            <div class="funnelshape" id="shares"></div>
-          </div>
-
-          <div class="panel">
-            <h2>Coming back<button type="button" class="tip" aria-expanded="false"
-              aria-label="How retention is measured"><span aria-hidden="true">?</span>
-              <span class="tipbox" role="tooltip">Of the people who finished signing
-              up in a given week, how many made a recording or sent a message between
-              one and eight days later. The signup day itself does not count &mdash;
-              doing something during signup is not coming back. The newest week is
-              always understated because its people have not had their eight days
-              yet, so it is drawn in grey.</span></button></h2>
-            <p>The only number here that answers &ldquo;is it any good&rdquo; rather
-            than &ldquo;how much of it is there&rdquo;.</p>
-            <div class="rings" id="cohorts"></div>
-          </div>
-
+          <!-- Order is hierarchy. The cubes are the headline, the journey
+               says where everybody went, growth and retention sit side by
+               side because each is only meaningful next to the other, and
+               the two health checks come last. Recording lengths is the
+               least important thing on the page, so it is at the bottom. -->
           <div class="panel">
             <h2>The journey<button type="button" class="tip" aria-expanded="false"
               aria-label="Why this is not one funnel"><span aria-hidden="true">?</span>
               <span class="tipbox" role="tooltip">One row per person per milestone,
               the first time they reach it. Counts only: there is no version of this
               that returns who. It is drawn as four paths rather than one ladder
-              because that is what it is &mdash; somebody can message on Connect
+              because that is what it is. Somebody can message on Connect
               without ever posting to Discover, so a single descending bar chart
               reads those as drop-off when they are simply different
               products.</span></button></h2>
@@ -128,16 +98,38 @@
             <div id="journey"></div>
           </div>
 
-          <div class="panel">
-            <h2>Recording lengths<button type="button" class="tip" aria-expanded="false"
-              aria-label="Why thirty seconds matters"><span aria-hidden="true">?</span>
-              <span class="tipbox" role="tooltip">Thirty seconds is the recording
-              ceiling the app enforces. Anything in the last column got past it,
-              which means something is wrong rather than that somebody was chatty
-              &mdash; that is why it is red.</span></button></h2>
-            <p>Where the voice notes actually land against the thirty second ceiling.</p>
-            <div class="cols" id="lengths"></div>
-            <div class="collabels" id="lengthlabels"></div>
+          <!-- Half width each. Neither needs a full screen, and the
+               retention rings were sitting in a field of nothing. They
+               go back to one column under 760px. -->
+          <div class="duo">
+            <div class="panel">
+            <h2>Shares<button type="button" class="tip" aria-expanded="false"
+              aria-label="What the share steps mean"><span aria-hidden="true">?</span>
+              <span class="tipbox" role="tooltip">A share sent from the app, and what
+              happened to the link afterwards. <b>Sent</b> has counted since the
+              beginning; the other four are reported by the shared page and only
+              count from the day it started reporting, so an early open rate under
+              one is the website being younger than the share button. Opens can run
+              <em>ahead</em> of sends, which is good news rather than an error: a
+              forwarded link is an open with no send behind it. Opens, never
+              openers. Nothing identifying is recorded, so one person opening
+              twice and two people opening once are the same number.</span></button></h2>
+            <p>The only loop in this product that grows it.</p>
+            <div class="funnelshape" id="shares"></div>
+            </div>
+            <div class="panel">
+            <h2>Coming back<button type="button" class="tip" aria-expanded="false"
+              aria-label="How retention is measured"><span aria-hidden="true">?</span>
+              <span class="tipbox" role="tooltip">Of the people who finished signing
+              up in a given week, how many made a recording or sent a message between
+              one and eight days later. The signup day itself does not count:
+              doing something during signup is not coming back. The newest week is
+              always understated because its people have not had their eight days
+              yet, so it is drawn in grey.</span></button></h2>
+            <p>The only number here that answers &ldquo;is it any good&rdquo; rather
+            than &ldquo;how much of it is there&rdquo;.</p>
+            <div class="rings" id="cohorts"></div>
+            </div>
           </div>
 
           <div class="panel">
@@ -151,6 +143,18 @@
             <p>Against the free tier. Nothing here costs anything until one of these
             fills.</p>
             <div class="gauges" id="capacity"></div>
+          </div>
+
+          <div class="panel">
+            <h2>Recording lengths<button type="button" class="tip" aria-expanded="false"
+              aria-label="Why thirty seconds matters"><span aria-hidden="true">?</span>
+              <span class="tipbox" role="tooltip">Thirty seconds is the recording
+              ceiling the app enforces. Anything in the last column got past it,
+              which means something is wrong rather than that somebody was chatty,
+              which is why it is red.</span></button></h2>
+            <p>Where the voice notes actually land against the thirty second ceiling.</p>
+            <div class="cols" id="lengths"></div>
+            <div class="collabels" id="lengthlabels"></div>
           </div>
 
           </div>
@@ -254,7 +258,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"></script>
-    <script src="/assets/icons.js?v=2026-12-20b"></script>
+    <script src="/assets/icons.js?v=2026-12-20c"></script>
     <script src="/assets/supabase.js"></script>
     <script src="/assets/reveal.js" defer></script>
     <script>
@@ -298,7 +302,7 @@
       }
 
       /* ---------- tiles ---------- */
-      /* Mark, figure, name, note — in that order, so the eye lands on the
+      /* Mark, figure, name, note, in that order, so the eye lands on the
          number. Every one carries a tooltip because several of these are
          not what their label suggests: "Spoke this week" counts people
          and "Recordings" counts recordings, which is the kind of thing
@@ -321,8 +325,11 @@
                  note:c.accounts_new_7d + ' in the last week',
                  tip:'Every profile ever created, whether or not it has ever ' +
                      'recorded anything. Deleting an account removes it from here.' }),
-          tile({ icon:'pulse', name:'Spoke this week', value:c.active_7d,
-                 note:'people, in the last 7 days',
+          /* Was "Spoke this week", which is not a sentence and does not say
+             what it counts. It is people, it is seven days, and "active" is
+             the word every other dashboard in the world uses for it. */
+          tile({ icon:'pulse', name:'Active this week', value:c.active_7d,
+                 note:'people who recorded or messaged',
                  tip:'<b>People</b>, not recordings, and only the <b>last seven ' +
                      'days</b>. Somebody counts if they recorded or sent a message. ' +
                      'Nothing here records a login, so a person who opened the app ' +
@@ -330,7 +337,7 @@
           tile({ icon:'mic', name:'Recordings', value:c.recordings,
                  note:c.recordings_7d + ' this week &middot; ' + bytes(c.audio_bytes),
                  tip:'<b>Recordings</b>, not people, and <b>all time</b>, not this ' +
-                     'week &mdash; which is the difference between this and the tile ' +
+                     'week. That is the difference between this and the tile ' +
                      'before it. Every voice recording still on the platform, of ' +
                      'every kind.' }),
           tile({ icon:'share-social', name:'Shares', value:c.shares,
@@ -339,7 +346,7 @@
                      'those links afterwards is the Shares section below.' }),
           tile({ icon:'chatbubbles', name:'Messages', value:c.messages,
                  note:c.messages_7d + ' in the last week',
-                 tip:'Voice messages sent to a person and committed &mdash; a ' +
+                 tip:'Voice messages sent to a person and committed. A ' +
                      'recording abandoned before sending is not one.' }),
           tile({ icon:'planet', name:'Rooms', value:c.rooms,
                  note:c.posts + ' posts on Discover',
@@ -452,7 +459,7 @@
         el('journey').innerHTML =
           '<div class="gate">' + ic('people') +
             '<span><b>' + base + '</b>' +
-            '<span>finished signing up &mdash; everything below is a share of this</span>' +
+            '<span>finished signing up. Everything below is a share of this</span>' +
             '</span></div>' +
           '<div class="lanes">' + LANES.map(function (lane) {
             return '<div class="lane"><h3>' + ic(lane.icon) + esc(lane.name) + '</h3>' +
@@ -559,7 +566,7 @@
           var d = new Date(r.week_start);
           var partial = r === newest;
           return '<div class="ring' + (partial ? ' partial' : '') + '"' +
-            (partial ? ' title="Still counting — this week\'s people have not had their eight days yet"' : '') +
+            (partial ? ' title="Still counting: this week\'s people have not had their eight days yet"' : '') +
             '><span class="dial" style="--p:' + pct + '"><b>' + pct + '%</b></span>' +
             '<span class="when">' +
               d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</span>' +

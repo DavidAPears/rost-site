@@ -91,7 +91,7 @@ a pattern.
 `GAIN` and `GATE` at the top of that file compensate for how far below full
 scale a phone recording sits. They were set from the envelope of the current
 clip measured in 50ms windows, and **want remeasuring whenever the clip
-changes** — the constant is wrong for a different recording, and the comment
+changes**. The constant is wrong for a different recording, and the comment
 above it records the measurements it came from.
 
 ## The brand

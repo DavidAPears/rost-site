@@ -106,8 +106,8 @@ currently says the opposite:
 > paid. Unless and until an integrated paid marketplace launches, RÖST
 > does not process creator payments or act as an employer or agent.
 
-Both can be true at once — RÖST taking no fee is not the same as
-creators not being paid — but the terms line carries a `VERIFY` hold
+Both can be true at once (RÖST taking no fee is not the same as
+creators not being paid) but the terms line carries a `VERIFY` hold
 and whoever reviews it needs to know which story the marketing pages
 tell. Worth settling the two together rather than separately.
 
@@ -128,7 +128,7 @@ lands, the page should use the real slugs.
 
 That was deliberate, and the page is behind two gates. Worth one more
 look before launch: it tells anybody reading the footer that there is a
-desk and where it is. Removing the link costs nothing — you would still
+desk and where it is. Removing the link costs nothing: you would still
 reach it by typing the path.
 
 ### 7. ASMR, and whether R&Ouml;ST wants that audience
@@ -158,8 +158,8 @@ control the app has.
 
 ### 9. The share funnel's legal basis
 
-`/r/<id>` now counts four things — opened, played, heard out, wanted
-the app — and `/admin` draws them against shares sent. The design is
+`/r/<id>` now counts four things (opened, played, heard out, wanted
+the app) and `/admin` draws them against shares sent. The design is
 as thin as it can be: no account, no cookie, no device or session id,
 no IP, no user agent, nothing joinable, and migration 179 carries an
 assertion that fails if a later migration adds a column to that table

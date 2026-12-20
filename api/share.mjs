@@ -61,9 +61,9 @@ function mmss(ms) {
 
 /* The ribbon is drawn by assets/ribbon.js, the same one on the home page,
    so nothing is rendered here. What the page does need from the server is
-   the envelope itself — see the script at the foot of playerPage. */
+   the envelope itself. See the script at the foot of playerPage. */
 
-const CSS_V = '2026-12-20a';
+const CSS_V = '2026-12-20c';
 
 function shell(head, body, status) {
   return `<!doctype html>
@@ -98,7 +98,7 @@ ${head}
                letter-spacing:-0.02em;margin:0 0 clamp(16px,2vw,24px);color:var(--text)}
       /* The gaps are sized for the orb at full voice, not at rest. It
          reaches 135% of its button, which is 0.175 of the button's width
-         past each edge — about 24px on a phone and 37px on a desktop —
+         past each edge, about 24px on a phone and 37px on a desktop,
          and without the room it sits on the name above and buries the
          left third of the ribbon below. */
       .deck{display:flex;justify-content:center;
@@ -122,7 +122,7 @@ ${head}
           var(--lime), #2F6F66 58%, #07100E)}
       /* White rather than ink: the surface moves, so a dark glyph is legible
          on one frame and gone on the next. */
-      /* 42px of box for a mark that fills 62.5% of its 512 canvas — the ink
+      /* 42px of box for a mark that fills 62.5% of its 512 canvas, which is the ink
          the old triangle laid down at 26px, in the app's rounded outline. */
       .orb svg{position:relative;z-index:1;width:42px;height:42px;fill:#fff;
                margin-left:4px;filter:drop-shadow(0 2px 6px rgba(4,11,10,0.75))}

@@ -494,6 +494,21 @@ button:disabled{opacity:0.38;cursor:not-allowed}
 .tile.warn .ic{fill:var(--danger);opacity:1}
 .tile.warn .v{color:var(--danger)}
 
+/* ---------- two panels on one row ---------- */
+/* Growth and retention belong beside each other: each is only worth
+   reading next to the other, and neither needs a full screen. The
+   retention rings in particular were three small dials in a field of
+   nothing. One column again under 760px, where half of anything is too
+   narrow to draw a funnel in. */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin:0 0 20px}
+/* Always exactly two, so two explicit tracks rather than auto-fit, which
+   leaves a phantom third track behind. */
+@media (max-width:760px){.duo{grid-template-columns:1fr}}
+/* Natural height, not stretched to match its neighbour. Forcing them
+   equal gave the retention panel 250px of empty card under three small
+   dials, which was the complaint in the first place. */
+.duo > .panel{margin:0}
+
 /* ---------- the share funnel ---------- */
 /* Trapezoids rather than bars. The shape is the information: you can
    see where it narrows without reading a single number, which is the
@@ -501,15 +516,15 @@ button:disabled{opacity:0.38;cursor:not-allowed}
 /* One grid for the whole funnel, not one per row. Five independent grids
    sized their own columns to their own text, so a row whose note read
    "13% of sent" got a wider track than one reading "13% of sent · 1 this
-   week" — and the trapezoids, each centred in its own track, stopped
+   week". The trapezoids, each centred in its own track, stopped
    lining up down the middle. display:contents lifts every row's three
    cells into the one grid, so the columns are shared and the funnel has
    a straight axis. */
 .funnelshape{
   display:grid;
   /* Capped rather than auto. With an auto maximum the label and value
-     columns grow to their longest text — "Wanted the app" and "2.8x per
-     share · 9 this week" — and on a 375px screen that left the funnel
+     columns grow to their longest text, "Wanted the app" and "2.8x per
+     share · 9 this week", and on a 375px screen that left the funnel
      itself twelve pixels wide. The text wraps instead; the shape is the
      part that has to survive. */
   grid-template-columns:minmax(88px,116px) minmax(0,1fr) minmax(96px,124px);
@@ -620,7 +635,7 @@ button:disabled{opacity:0.38;cursor:not-allowed}
 .step .sname{color:var(--muted);font-size:0.875rem}
 .step .snum{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;font-size:0.9375rem}
 .step .snum small{color:var(--dim);font-weight:400;font-size:0.75rem;margin-left:5px}
-/* Siblings of .step, not children of it — the first pass scoped these
+/* Siblings of .step, not children of it. The first pass scoped these
    as ".step .meter", which matches nothing, so every meter was drawn at
    zero height and the lanes had no bar at all. */
 .lane .meter{height:3px;border-radius:2px;background:rgba(247,247,241,0.06);margin-top:3px}
