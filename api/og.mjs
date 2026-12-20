@@ -59,7 +59,9 @@ function fallback(res) {
 
 const el = (type, props) => ({ type, props });
 
-function card({ name, line, avatar, waveform }) {
+/* Exported so the shapes it has to survive can be rendered without a
+   database or a network: see scripts/check-share-card.mjs. */
+export function card({ name, line, avatar, waveform }) {
   const BARS = 60, GAP = 7, SPAN = W - PAD * 2;
   const BW = Math.floor(((SPAN - GAP * (BARS - 1)) / BARS) * 10) / 10;
   const peak = Math.max(1, ...waveform);
@@ -74,23 +76,34 @@ function card({ name, line, avatar, waveform }) {
     }});
   });
 
+  /* Names are whatever somebody typed. A long one wrapped to two lines,
+     pushed out of its row into the waveform, and squeezed the portrait to a
+     sliver because flex gave the text everything it asked for. The portrait
+     cannot shrink, the text column has a ceiling, and the size steps down
+     rather than wrapping. */
+  const SIZE = name.length > 26 ? 40 : name.length > 18 ? 52 : name.length > 12 ? 62 : 76;
+
   return el('div', {
     style: { width: W, height: H, display: 'flex', flexDirection: 'column',
              background: GROUND, padding: PAD, fontFamily: 'Inter', overflow: 'hidden' },
     children: [
-      el('div', { style: { display: 'flex', alignItems: 'center', gap: 30, height: 150 }, children: [
+      el('div', { style: { display: 'flex', alignItems: 'center', gap: 30, height: 150,
+                           width: SPAN, overflow: 'hidden' }, children: [
         avatar
           ? el('img', { src: avatar, width: 150, height: 150,
-                        style: { borderRadius: 32, objectFit: 'cover' } })
+                        style: { borderRadius: 32, objectFit: 'cover', flexShrink: 0 } })
           : el('div', { style: { width: 150, height: 150, borderRadius: 32, display: 'flex',
-                                 alignItems: 'center', justifyContent: 'center',
+                                 flexShrink: 0, alignItems: 'center', justifyContent: 'center',
                                  background: 'rgba(230,255,77,0.12)', color: LIME,
                                  fontFamily: 'Space Grotesk', fontSize: 72 },
                         children: (name.trim()[0] || '?').toUpperCase() }),
-        el('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 }, children: [
-          el('div', { style: { fontFamily: 'Space Grotesk', fontSize: 76, color: TEXT,
-                               lineHeight: 1.05 }, children: name }),
-          el('div', { style: { fontSize: 30, color: MUTED }, children: line }),
+        el('div', { style: { display: 'flex', flexDirection: 'column', gap: 4,
+                             maxWidth: SPAN - 150 - 30, overflow: 'hidden' }, children: [
+          el('div', { style: { fontFamily: 'Space Grotesk', fontSize: SIZE, color: TEXT,
+                               lineHeight: 1.05, whiteSpace: 'nowrap', overflow: 'hidden',
+                               textOverflow: 'ellipsis' }, children: name }),
+          el('div', { style: { fontSize: 30, color: MUTED, whiteSpace: 'nowrap',
+                               overflow: 'hidden', textOverflow: 'ellipsis' }, children: line }),
         ]}),
       ]}),
       el('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center',

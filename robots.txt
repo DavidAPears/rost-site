@@ -7,10 +7,9 @@ Allow: /
 # budget on it or to have it turn up in a site: search.
 Disallow: /admin
 
-# The policy documents carry noindex in their own <head>, which is the
-# control that actually works. They are deliberately NOT disallowed
-# here: a disallowed page cannot be crawled, so the noindex on it is
-# never read, and it can still be indexed from a link elsewhere. Let
-# them be crawled so the noindex is obeyed.
+# The policy documents used to carry noindex, because they were drafts
+# nobody had approved. They are published now, so they are indexed and
+# listed in the sitemap like any other page. A privacy policy that
+# cannot be found by searching for it is the opposite of the point.
 
 Sitemap: https://rost.fyi/sitemap.xml

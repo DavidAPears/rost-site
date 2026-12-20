@@ -12,27 +12,10 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var el = function (id) { return document.getElementById(id); };
 
-  /* ---------- the backdrop ---------- */
-  /* A video rather than a second drawn ribbon: the GPU decodes it, which
-     costs far less than the canvas it replaced. Somebody who has asked
-     their machine to stop moving things gets the poster frame instead,
-     and it stops while the tab is in the background. */
-  var backdrop = document.getElementById('backdrop');
-  if (backdrop) {
-    if (reduce) {
-      backdrop.removeAttribute('autoplay');
-      backdrop.pause();
-    } else {
-      document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'visible') {
-          var p = backdrop.play();
-          if (p && p.catch) p.catch(function () {});
-        } else {
-          backdrop.pause();
-        }
-      });
-    }
-  }
+  /* The backdrop moved to assets/backdrop.js, which all four pages with
+     one now load. It was managed here and nowhere else, so three pages
+     autoplayed an unmanaged video at anybody who had asked for less
+     motion. */
 
   /* ---------- the player ---------- */
   var canvas = el('ribbon');

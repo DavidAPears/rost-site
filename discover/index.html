@@ -233,9 +233,7 @@
 
   <body>
     <div class="fold">
-      <video class="backdrop" poster="/assets/bg_static.jpg" autoplay muted loop playsinline
-             preload="metadata" aria-hidden="true">
-        <source src="/assets/bg_animation.mp4" type="video/mp4">
+      <video class="backdrop" data-src="/assets/bg_animation.mp4" poster="/assets/bg_static.jpg" muted loop playsinline aria-hidden="true">
       </video>
 
       <header class="nav">
@@ -462,6 +460,7 @@
       </div>
     </footer>
 
+    <script src="/assets/backdrop.js" defer></script>
     <script src="/assets/glyphs.js?v=2026-12-20a"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"></script>
     <script src="/assets/supabase.js"></script>
