@@ -63,7 +63,7 @@ function mmss(ms) {
    so nothing is rendered here. What the page does need from the server is
    the envelope itself. See the script at the foot of playerPage. */
 
-const CSS_V = '2026-12-20d';
+const CSS_V = '2026-12-20e';
 
 function shell(head, body, status) {
   return `<!doctype html>
@@ -101,8 +101,8 @@ ${head}
          past each edge, about 24px on a phone and 37px on a desktop,
          and without the room it sits on the name above and buries the
          left third of the ribbon below. */
-      .deck{display:flex;justify-content:center;
-            margin:clamp(30px,4.2vw,45px) 0 clamp(30px,4.6vw,45px)}
+      .deck{position:relative;display:flex;justify-content:center;
+            margin:clamp(30px,4.2vw,45px) 0 clamp(16px,2.4vw,24px)}
       /* The orb is the button. Press it to listen, and it answers while it
          plays, which is the whole idea: a thing you talk to rather than a
          control you operate. */
@@ -124,24 +124,30 @@ ${head}
          on one frame and gone on the next. */
       /* 42px of box for a mark that fills 62.5% of its 512 canvas, which is the ink
          the old triangle laid down at 26px, in the app's rounded outline. */
-      .orb svg{position:relative;z-index:1;width:42px;height:42px;fill:#fff;
+      .orb svg{position:relative;z-index:3;width:42px;height:42px;fill:#fff;
                margin-left:4px;filter:drop-shadow(0 2px 6px rgba(4,11,10,0.75))}
       .orb[data-playing="true"] svg{opacity:0;margin-left:0}
-      /* The home page's tape, on the card. Same canvas, same transport, same
-         scrubbing. A row of bars was a picture of a waveform; this is the
-         one the rest of the site uses, and it moves. */
-      .tape canvas{display:block;width:100%;height:clamp(68px,9vw,92px)}
-      .transport{display:flex;align-items:center;gap:clamp(10px,1.1vw,14px);
-                 margin:clamp(6px,0.8vw,10px) 0 0}
-      .bar{flex:1;height:4px;border-radius:2px;background:rgba(247,247,241,0.2);
-           position:relative;cursor:pointer}
-      .bar span{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--lime);
-                border-radius:2px}
-      .bar span::after{content:"";position:absolute;right:-5px;top:50%;
-                       transform:translateY(-50%);width:10px;height:10px;
-                       border-radius:50%;background:var(--lime)}
-      .time{color:var(--text);font-size:0.8125rem;font-variant-numeric:tabular-nums;
-            flex:none}
+      /* The ribbon crosses the orb rather than sitting under it. It clears
+         to transparent every frame, so the sphere shows through the gaps
+         between the motes and the strands read as light passing in front
+         of it. The canvas is wider than the orb on purpose: the taper at
+         each end has to happen over the card, not over the sphere. */
+      /* In front of the sphere, behind the glyph. The orb deliberately has
+         no z-index of its own: giving it one makes a stacking context, and
+         the glyph inside it can then never climb above the ribbon no matter
+         what number it carries. */
+      .tape{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+            z-index:2;pointer-events:none}
+      .tape canvas{display:block;width:100%;height:clamp(150px,22vw,210px)}
+      /* A countdown, not a scrubber. Every recording is thirty seconds or
+         less, so the useful number is how much is left, and at this size it
+         is readable from across a room. */
+      .countdown{display:block;text-align:center;
+                 font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;
+                 font-size:clamp(2.4rem,8vw,3.4rem);line-height:1;color:var(--lime);
+                 font-variant-numeric:tabular-nums;letter-spacing:-0.02em;
+                 margin:clamp(14px,2vw,22px) 0 0}
+      .countdown[data-playing="false"]{color:var(--muted)}
       .when{margin:clamp(14px,2vw,20px) 0 0;color:var(--dim);font-size:0.8125rem}
       .after{display:flex;flex-direction:column;align-items:center;gap:12px}
       .after p{margin:0;color:var(--muted);font-size:0.9375rem}
@@ -214,17 +220,10 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
             <canvas id="orbc" aria-hidden="true"></canvas>
             <svg viewBox="0 0 512 512" id="glyph" aria-hidden="true"></svg>
           </button>
+          <div class="tape"><canvas id="ribbon" aria-hidden="true"></canvas></div>
         </div>
-        <div class="tape">
-          <canvas id="ribbon" aria-hidden="true"></canvas>
-          <div class="transport">
-            <span class="bar" id="bar" role="slider" tabindex="0"
-                  aria-label="Position in this voice note"
-                  aria-valuemin="0" aria-valuemax="${Number(post.duration_ms) || 0}"
-                  aria-valuenow="0" aria-valuetext="0:00"><span id="fill"></span></span>
-            <span class="time" id="time">0:00 / ${mmss(post.duration_ms)}</span>
-          </div>
-        </div>
+        <span class="countdown" id="time" data-playing="false"
+              aria-label="Time remaining">${mmss(post.duration_ms)}</span>
 
         ${when ? `<p class="when">${esc(when)}</p>` : ''}
       </article>
@@ -244,8 +243,6 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
         var audio = new Audio(${JSON.stringify(audioUrl)});
         var btn = document.getElementById('play');
         var glyph = document.getElementById('glyph');
-        var bar = document.getElementById('bar');
-        var fill = document.getElementById('fill');
         var time = document.getElementById('time');
         var total = ${Number(post.duration_ms) || 0};
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -310,12 +307,15 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
         }
         paint(false);
 
+        /* How much is left, counting down, because every recording here is
+           thirty seconds or less and the useful number is not how far in
+           you are but how much more there is. Rounded up, so a note does
+           not read 0:00 while it is still talking. */
         function paintTime() {
           var d = span();
-          time.textContent = clock(audio.currentTime) + ' / ' + clock(d);
-          fill.style.width = (d ? (audio.currentTime / d) * 100 : 0).toFixed(2) + '%';
-          bar.setAttribute('aria-valuenow', Math.round(audio.currentTime * 1000));
-          bar.setAttribute('aria-valuetext', clock(audio.currentTime));
+          var left = Math.max(0, d - audio.currentTime);
+          time.textContent = clock(audio.paused && !audio.currentTime ? d : Math.ceil(left));
+          time.setAttribute('data-playing', audio.paused ? 'false' : 'true');
         }
         audio.addEventListener('loadedmetadata', paintTime);
         audio.addEventListener('timeupdate', paintTime);
@@ -332,34 +332,18 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
         });
         audio.addEventListener('pause', function () { paint(false); paintTime(); });
         audio.addEventListener('ended', function () {
-          paint(false); paintTime();
+          paint(false);
+          /* Back to the top. Without this the clock settles on 0:01 rather
+             than 0:00 or the duration, because currentTime lands a few
+             milliseconds short of the end and the countdown rounds up. */
+          audio.currentTime = 0;
+          paintTime();
           if (!toldFinished) { toldFinished = true; report('finished'); }
         });
 
-        /* Scrubbing, which the home page's transport has always had. Worth
-           more here than there: somebody who followed a link into a stranger's
-           voice note is far likelier to want to hear a bit of it again. */
-        function seekTo(clientX) {
-          var box = bar.getBoundingClientRect();
-          var d = span();
-          if (d) audio.currentTime = Math.max(0, Math.min(d, ((clientX - box.left) / box.width) * d));
-          paintTime();
-        }
-        bar.addEventListener('click', function (e) { seekTo(e.clientX); });
-        bar.addEventListener('keydown', function (e) {
-          var d = span();
-          if (!d) return;
-          var step = e.key === 'PageUp' || e.key === 'PageDown' ? 5 : 1;
-          if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'PageUp') {
-            audio.currentTime = Math.min(d, audio.currentTime + step);
-          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'PageDown') {
-            audio.currentTime = Math.max(0, audio.currentTime - step);
-          } else if (e.key === 'Home') { audio.currentTime = 0;
-          } else if (e.key === 'End') { audio.currentTime = d;
-          } else { return; }
-          e.preventDefault();
-          paintTime();
-        });
+        /* The scrubber went with the progress bar. Nothing hidden was put
+           in its place: a seek zone you cannot see, on top of a sphere that
+           is already a play button, is worse than no seek at all. */
 
         /* ---------- how loud it is, right now ----------
            Read from the envelope the recorder stored rather than from an
