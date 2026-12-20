@@ -71,10 +71,17 @@
         <h2 id="who-we-are-and-how-to-contact-us">1. Who we are and how to contact us</h2>
         <p>RÖST is operated by <strong>David Pears</strong>, an individual based in England, United Kingdom (referred to as “RÖST”, “we”, “our” or “us”). RÖST is not a registered company. David Pears is the controller of personal information processed for the purposes described in this policy.</p>
         <p>For privacy questions, requests or complaints, contact <a href="mailto:contact@rost.fyi">contact@rost.fyi</a>. Our website is <a href="https://rost.fyi">rost.fyi</a>.</p>
-        <p class="todo"><b>Still to settle</b>CONFIRM BEFORE PUBLICATION: Whether a UK representative, EU representative or data protection officer is required; add their details where applicable.</p>
+        <p>We do not currently have a data protection officer, a UK representative or an EU representative. The facts that decision rests on: RÖST is run by one person, with no employees and no processors acting under instruction beyond the providers named in Section 9; there is no profiling, no automated decision-making and no behavioural tracking, as Section 6 sets out; and the data is stored in Ireland while the controller is in the United Kingdom.</p>
+        
+        <!-- OPEN, for legal review. See docs/privacy-publication-checklist.md
+             LEGAL REVIEW: Whether a DPO or a UK representative is required on those facts, and whether an EU representative becomes necessary. The last of those turns on where the app is listed: a release limited to the United Kingdom does not offer the service to EU residents, and a wider listing makes the question live. -->
         <h2 id="who-may-use-r-st">2. Who may use RÖST</h2>
         <p>RÖST is intended only for people aged <strong>18 or over</strong>. You must not create an account or use the service if you are under 18.</p>
-        <p>We may request your date of birth and use age-assurance measures to help enforce this rule. <mark class="hold">CONFIRM: Specify which age checks are actually deployed, whether they involve selfies or third-party age-estimation services, and what information is retained.</mark> If we learn that an account belongs to someone under 18, we may restrict or close the account and delete information as appropriate.</p>
+        <p><strong>The only age check in use today is a date of birth you enter yourself.</strong> It is stored privately, no other user can see it, we refuse any date under 18, and it cannot be changed afterwards.</p>
+        <p><strong>No selfies. No identity documents. No third-party age-estimation service.</strong> RÖST never receives, transmits or stores a photograph of a face for age purposes, an identity document or a card number. There is nowhere in the system to put one.</p>
+        <p>We keep a record of the <em>fact</em> of an age check: which method was used, how strong the evidence was, the result, an opaque reference and the dates. A self-declared date of birth can never be recorded as a passed check, which is enforced by the database rather than by code that could be changed.</p>
+        <p>A stronger check is built but not switched on. It reads the age band your app store already holds, from Google Play or from Apple, and those return a band and how it was established rather than the underlying evidence. Even once it ships, RÖST sees a band, never a face. <strong>Until it ships, Connect is closed to everybody</strong>, because it requires a passed check that nobody can currently obtain. That is the correct way for a child-safety gate to fail.</p>
+        <p>If we learn that an account belongs to someone under 18, we may restrict or close the account and delete information as appropriate.</p>
         <h2 id="information-we-collect">3. Information we collect</h2>
         <p>Depending on the features you use, we may process:</p>
         <ul>
@@ -117,7 +124,9 @@
             <li>We do not collect information about your <strong>ethnicity, religion or health</strong>.</li>
         </ul>
         <p>You can withdraw consent by turning Connect off or deleting your Connect profile, which is described in Section 14.</p>
-        <p><mark class="hold">LEGAL REVIEW REQUIRED: Confirm that explicit consent is the correct Article 9 condition for the gender and seeking fields as implemented, that the consent is validly obtained at the point Connect is enabled, and whether a DPIA is required.</mark></p>
+        <p>
+        <!-- OPEN, for legal review. See docs/privacy-publication-checklist.md
+             LEGAL REVIEW REQUIRED: Confirm that explicit consent is the correct Article 9 condition for the gender and seeking fields as implemented, that the consent is validly obtained at the point Connect is enabled, and whether a DPIA is required. --></p>
 
         <h3>Where you are, roughly</h3>
         <p>Connect can show you people near you. If you allow it, we ask once for your location while the app is open, and we keep it deliberately coarse.</p>
@@ -128,42 +137,81 @@
             <li><strong>You can take it back.</strong> Removing it deletes the stored position and keeps only the area you typed, because that is a sentence you wrote rather than a location we measured.</li>
         </ul>
         <p>Separately from this, an approximate location can be inferred from your IP address by ordinary network and security systems, as described in Section 3.</p>
-        <p>We will not use your private Connect messages or concealed photographs to train general-purpose AI models unless we clearly explain the proposed processing and establish an appropriate legal basis and user controls beforehand. <mark class="hold">VERIFY THIS STATEMENT AGAINST ALL ACTUAL PROVIDER CONTRACTS AND PRODUCT BEHAVIOUR.</mark></p>
+        <p>We will not use your private Connect messages or concealed photographs to train general-purpose AI models unless we clearly explain the proposed processing and establish an appropriate legal basis and user controls beforehand. Nothing in RÖST does so today, and no provider other than our host receives a recording at all.
+        <!-- OPEN, for legal review. See docs/privacy-publication-checklist.md
+             LEGAL REVIEW: confirm this against the hosting provider's own terms, which is the one part of it the code cannot answer. --></p>
         <h2 id="matching-recommendations-and-automated-systems">6. Matching, recommendations and automated systems</h2>
         <p>RÖST may use information you provide, such as your preferences, prompt answers, age range and approximate area, to organise or suggest profiles and content. In Connect, the people you are shown are filtered rather than ranked. The filters are the age range you set, gender in <strong>both</strong> directions (you see somebody only if you are open to their gender and they are open to yours, and saying nothing means everybody rather than nobody), and a distance ceiling that applies only when you have both shared a rough position. What survives those filters is shown to you <strong>in a random order</strong>. There is no score, no ranking, and nothing learned from what you have listened to or liked. Nothing decides anything about you that has a legal or similarly significant effect, and nothing you are shown is ranked by a profile built from behaviour we observed rather than choices you made.</p>
-        <p><mark class="hold">CONFIRM: Keep this in step with the matching query as it changes, and confirm whether automated moderation or transcription is in use.</mark></p>
+        <p><strong>Nothing you record is scanned, transcribed or inspected automatically.</strong> There is no speech-to-text anywhere in RÖST, no content scanning, no voiceprint and no speaker identification. Recordings are visible as soon as they are made, and a moderator&#x27;s only verb is to remove one after somebody reports it.</p>
+        <p>We would rather state the cost of that than imply a safeguard we do not have: <strong>nothing detects abusive content before a person reports it.</strong> That is a deliberate position for a service run by one person, and it is the same position our child safety policy describes.</p>
+        <p>Nothing in RÖST ranks people. Discover is newest first, the Connect deck is shuffled, and no decision with a legal or similarly significant effect is ever taken automatically. Suspending an account or removing a recording is done by a person and recorded with a written reason.</p>
         <p>If we use automated systems to detect suspected abuse or unsafe content, we may review flagged activity and apply restrictions in line with our rules. Where required by law, we will provide information about relevant automated decision-making and available review rights.</p>
         <h2 id="microphone-photos-notifications-and-calls">7. Microphone, photos, notifications and calls</h2>
         <p>We request microphone permission when needed to record audio. You can manage device permissions through your operating-system settings, although disabling microphone access will prevent recording features from working.</p>
         <p>Photos are uploaded when you choose to provide them. Connect photos must remain access-controlled until the app&#x27;s mutual reveal conditions are met. Photo visibility in one conversation does not mean you have agreed to publish the photo generally.</p>
-        <p>If you enable push notifications, we process a device notification token and relevant notification events. <mark class="hold">CONFIRM: whether notification previews can reveal private Connect content on a locked screen and how users can control this.</mark></p>
+        <p>If you enable push notifications, we process a device notification token and relevant notification events.</p>
+        <p><strong>A notification never contains anything anybody said.</strong> It cannot: a voice note has no first line to quote. What is sent to your phone is a set of identifiers, and the words are chosen from a fixed list. The strongest thing any of them contains is a person's display name. A lock screen can show, in full: that somebody sent you a voice note, that you matched, that somebody hearted your voice note, started following you, or recorded something; that a person asked you something or answered you; and that there is an update on a report you made.</p>
+        <p><strong>The two about photo reveals are deliberately vague.</strong> "Asked you something" rather than naming what was asked, because the specific version, on a phone somebody else can see, would tell that person you are on a dating app, mid photo exchange, with a named individual.</p>
+        <p><strong>What we cannot promise.</strong> We ask Android to hide notification contents on a locked screen, but that is a request the operating system is free to refuse, and some manufacturers do refuse it with their own setting that wins. The only part genuinely under our control is which words leave our server, which is why the words are the ones above.</p>
+        <p>You can turn off new messages, new matches, reveals and social activity separately in Settings. Your operating system's own controls apply on top, including hiding previews entirely. One kind has no switch: the outcome of a report you filed. It is not social activity, and its wording says nothing on a lock screen.</p>
         <p><strong>In-app voice calls are a planned feature, not necessarily available at launch.</strong> If introduced, we will update this policy to explain call connection metadata, the communications provider, whether audio is relayed or recorded, and any relevant retention rules before the feature goes live.</p>
         <h2 id="safety-reporting-and-moderation">8. Safety, reporting and moderation</h2>
         <p>Users can report or block other users. We may process reported content, associated account details, communications and technical records to assess complaints, enforce our rules, protect users and comply with legal duties. Access to private content for safety investigations should be limited to authorised people and justified by the circumstances.</p>
-        <p class="todo"><b>Still to settle</b>CONFIRM BEFORE PUBLICATION: Actual report-handling workflow; whether moderators can access private voice messages or photos; whether automated transcription or content scanning is used; escalation and appeal procedures; and any legally required Online Safety Act processes.</p>
+        <p><strong>How a report is handled.</strong> There is a report button on every recording, message, profile and room. You pick a reason and may add a note. Your app never names the person being reported: the database works out who the content belongs to, so nobody can use the report form to build a file against somebody who has done nothing.</p>
+        <p><strong>Serious reports move themselves to the front.</strong> Four reasons, including child sexual abuse or exploitation, an underage user, self-harm and threats of violence, are marked critical automatically and sort to the top of the queue. A moderator cannot fail to notice one.</p>
+        <p><strong>Reports are read behind two separate locks</strong>, being a staff account and a separate passphrase, so a stolen session alone does not open the queue. Any action taken, whether a warning, a suspension, a ban or no action, is written to an append-only record with a <strong>written reason that cannot be skipped</strong>. Nobody recorded in it can edit or delete it afterwards.</p>
+        <p><strong>Moderators cannot read your private voice messages or see your photographs.</strong> That is a property of the system rather than a promise about behaviour: staff have read access to reports, moderation actions, suspensions, age-check records and policy acceptances, and to nothing else. There is no staff access to messages, to recordings, to reveal permissions, or to any private storage. A moderator sees the report, what the reporter wrote, both handles, whether the account is already suspended, and how many prior actions exist. Not the message. Not the photograph.</p>
+        <p>That is a real limit with a real cost, and the honest version of it is that a report about a private voice message cannot currently be judged by listening to it.</p>
+        <p><strong>Nothing is scanned or transcribed automatically</strong>, as described in Section 6.</p>
+        <p><strong>You are told what happened, and so is the other person, differently.</strong> When a report you filed is closed you are notified once, and Settings shows you what you reported, when, and one of three answers: being looked at, action taken, or no action taken. You are never told what was done to the other account. Somebody who is suspended sees that their account is paused, whether it lifts on its own and when, and a way to write to a person who reads it. They are not shown the reason, and they cannot find out who reported them.</p>
+        
+        <!-- OPEN, for legal review. See docs/privacy-publication-checklist.md
+             LEGAL REVIEW: whether the above satisfies the Online Safety Act duties that apply to a service of this size, and whether the appeal route needs to be more formal. -->
         <h2 id="who-we-share-information-with">9. Who we share information with</h2>
-        <p>We may share information with service providers acting on our instructions to operate RÖST, such as:</p>
+        <p>We share information with the service providers that run RÖST for us. <strong>This is the complete list, not an example of one.</strong></p>
         <ul>
-            <li><strong>Hosting, authentication, databases and file storage:</strong> <mark class="hold">CONFIRM: Supabase and underlying infrastructure, including hosting regions</mark>.</li>
-            <li><strong>Audio processing, notifications, error monitoring and analytics:</strong> <mark class="hold">INSERT ACTUAL PROVIDERS ONLY</mark>.</li>
-            <li><strong>Payment services:</strong> <mark class="hold">INSERT ONLY IF AND WHEN PAYMENTS ARE ENABLED</mark>.</li>
-            <li><strong>Age assurance and safety providers:</strong> <mark class="hold">INSERT ONLY IF USED</mark>.</li>
-            <li><strong>Professional advisers and authorities:</strong> where reasonably necessary or legally required.</li>
+            <li><strong>Supabase</strong> handles the database, sign-in, file storage and our server functions. Hosted in <strong>Ireland</strong>.</li>
+            <li><strong>Expo</strong> delivers push notifications, passed on to <strong>Apple</strong> or <strong>Google</strong> to reach your phone. Expo&#x27;s service is in the <strong>United States</strong>. What crosses is an identifier and one of the fixed phrases listed in Section 7, never anything you recorded.</li>
+            <li><strong>Expo EAS</strong> builds the app. It receives no user information at all.</li>
+            <li><strong>Sentry</strong> receives crash reports, hosted in <strong>Germany</strong>. Configured to send no user identifier, no email address and no record of ordinary activity.</li>
+            <li><strong>Cloudflare</strong> forwards mail sent to our contact and safety addresses.</li>
+            <li><strong>Professional advisers and authorities</strong>, where reasonably necessary or legally required.</li>
         </ul>
+        <p><strong>No payment provider</strong>, because nothing in RÖST charges anybody and every price is held at zero. <strong>No age-assurance provider</strong>, because the check described in Section 2 is not switched on. <strong>No advertising network, no analytics provider and no data broker.</strong></p>
+        <p><strong>Nothing receives your recordings except Supabase.</strong> They are uploaded there and played back from there. There is no transcoding service, no transcription service and no analysis service in the path.</p>
+        <p>The fonts we use are packaged inside the app rather than fetched, so using RÖST does not reveal your address to a font provider.</p>
         <p>Other users receive information you intentionally share with them according to the visibility rules described above. We may disclose information in connection with a corporate transaction, subject to applicable legal safeguards.</p>
-        <p>We do not sell users&#x27; private Connect voice messages or concealed photographs to advertisers. <mark class="hold">VERIFY THAT THERE ARE NO ADVERTISING OR DATA-SHARING ARRANGEMENTS INCONSISTENT WITH THIS STATEMENT.</mark></p>
+        <p>We do not sell any of your information to anybody, and there is no advertising or data-sharing arrangement of any kind. There is no advertising network in the app, so there is nothing to sell it through.</p>
         <h2 id="cookies-analytics-and-marketing">10. Cookies, analytics and marketing</h2>
         <p>Our website and app may use essential technologies for login, security and operation. If we use optional analytics, advertising pixels or other non-essential cookies or similar technologies, we will provide the information and choices required by applicable law before activating them.</p>
         <p>If you sign up to hear when RÖST launches, we will use your email address for that purpose. We will not automatically treat joining the launch list as permission to send unrelated marketing. You can unsubscribe from optional marketing communications.</p>
         <p>When somebody opens a shared voice note link (<code>rost.fyi/r/&hellip;</code>), we count that the page was opened, that the recording was played, that it was played to the end, and that the app button was pressed. We record no identifier of any kind alongside those counts: no account, no cookie, no device or session identifier, no IP address and no browser information. The counts therefore cannot be connected to you, to each other, or to anything else. We cannot tell how many people opened a link, only how many times it was opened.</p>
-        <p class="todo"><b>Still to settle</b>CONFIRM: Cookie inventory, analytics SDKs, marketing pixels, consent mechanism and retention. The shared-link counts described above are recorded without consent on the basis that they contain no personal data; CONFIRM that reading is right, and whether they belong in the cookie inventory at all.</p>
+        <p><strong>The app sets no cookies and contains no analytics or advertising software.</strong> No Firebase, no Amplitude, no Mixpanel, no PostHog, no advertising pixel of any kind.</p>
+        <p>One counter exists inside the app, and it is worth describing exactly rather than leaving out. It records the first time somebody reaches each of nine steps, such as finishing sign-up or posting for the first time. It holds one word from that fixed list and nothing else: no recording, no room, no text. It can answer how many people reached a step and it is incapable of answering anything else. Only we can read it.</p>
+        
+        <!-- OPEN, for legal review. See docs/privacy-publication-checklist.md
+             LEGAL REVIEW: the shared-link counts and the counter above are recorded without consent on the basis that neither contains personal data. Confirm that reading, and whether either belongs in a cookie inventory. -->
         <h2 id="international-data-transfers">11. International data transfers</h2>
         <p>RÖST may use providers that store or access information outside the UK or European Economic Area. Where applicable, we will rely on an adequacy decision or appropriate safeguards, such as the UK International Data Transfer Agreement, UK Addendum or EU standard contractual clauses, together with any required assessments.</p>
-        <p class="todo"><b>Still to settle</b>CONFIRM: Actual hosting regions, subprocessors, support access locations and transfer mechanism.</p>
+        <p>In practice: your account, your recordings and your photographs are stored in <strong>Ireland</strong>. Crash reports go to <strong>Germany</strong>. The only thing that leaves the European Economic Area is a push notification, which passes through a service in the <strong>United States</strong> on its way to Apple or Google, and what passes is an identifier and one of the fixed phrases in Section 7, never anything you recorded. The full list of providers is in Section 9.</p>
+        
+        <!-- OPEN, for legal review. See docs/privacy-publication-checklist.md
+             LEGAL REVIEW: the transfer mechanism relied on for the push relay, and whether the operator working at times from outside the United Kingdom affects this section or Section 1. -->
         <h2 id="how-long-we-keep-information">12. How long we keep information</h2>
         <p>We retain personal information only for as long as needed for the purposes described in this policy, subject to legal requirements, safety needs and legitimate dispute resolution. Different categories of information may have different retention periods.</p>
         <p>When you delete your account, we will delete or anonymise personal information in accordance with our deletion process, except where retention is legally required or justified for specific purposes such as investigating serious abuse or resolving disputes. Copies in backups may remain temporarily until scheduled deletion.</p>
-        <p class="todo"><b>Still to settle</b>REQUIRED BEFORE PUBLICATION: Specify real retention periods or criteria for account data, public recordings, private messages, unrevealed/revealed photos, deleted content, reports, security logs, launch-list emails and backups. Confirm how deletion propagates to storage and backups.</p>
+        <p><strong>Nothing expires on a timer today, and we would rather say so than publish a schedule we do not keep.</strong> What is actually true:</p>
+        <ul>
+            <li><strong>Your account, profile, recordings, messages and photographs</strong> are kept until you delete them or delete your account.</li>
+            <li><strong>Deleted content</strong> goes from the database immediately. The underlying audio file is queued and swept weekly.</li>
+            <li><strong>Reports and the decisions taken on them</strong> are kept indefinitely, and a report survives the deletion of the account it was about, with that person&#x27;s identity removed from it. Letting somebody erase a report by closing their account would make deletion a way of destroying evidence.</li>
+            <li><strong>Records that you accepted these documents</strong>, and records of age checks, are kept indefinitely, because they are the proof that something happened.</li>
+            <li><strong>Launch-list email addresses</strong> are kept until you ask us to remove yours. No part of the app can read that list.</li>
+        </ul>
+        <p><strong>Deleting your account happens immediately</strong>, behind a confirmation you have to type out. There is no grace period, because a grace period is a promise to delete later and we would rather delete now.</p>
+        
+        <!-- OPEN, for legal review. See docs/privacy-publication-checklist.md
+             This section states criteria rather than fixed periods, which is permitted and is true today. Fixed periods need an automatic deletion sweep built first, and writing them before it exists would make this document describe something the software does not do. -->
         <h2 id="security">13. Security</h2>
         <p>We use technical and organisational measures intended to protect personal information, including access controls and appropriate protections for stored files and communications. No online service is completely secure.</p>
         <p>Connect&#x27;s concealed-photo design is an important privacy safeguard, but it must be supported by server-side access controls, not just a blurred image in the interface. We cannot guarantee that recipients will not capture or share content after it becomes visible or audible to them.</p>
@@ -178,7 +226,12 @@
             <li>Withdraw consent where processing is based on consent.</li>
             <li>Complain to a relevant data protection authority.</li>
         </ul>
-        <p>You can manage certain profile information, permissions, notifications, blocks and content in the app. <mark class="hold">CONFIRM: Exact in-app account-deletion and data-export paths before publishing.</mark></p>
+        <p>You can manage profile information, permissions, notifications, blocks and content in the app. Two of these rights are answered by a button rather than by writing to us:</p>
+        <ul>
+            <li><strong>Download your data:</strong> Settings, then Account, then Download your data. It assembles everything that is yours into a single file immediately, with links to your audio and photographs that stay valid for 24 hours, and the file says so rather than leaving you to find out.</li>
+            <li><strong>Delete your account:</strong> Settings, then Account, then Delete account. You type a confirmation, and it happens straight away. The screen names what goes.</li>
+        </ul>
+        <p>The export names its own exclusions and why: voice notes other people sent you, who liked you, who blocked you, what somebody wrote when reporting you, and the reason behind any suspension. Those are other people&#x27;s actions, and handing them over in bulk would make a privacy right into a surveillance tool.</p>
         <p>To exercise a privacy right, email <a href="mailto:contact@rost.fyi">contact@rost.fyi</a>. We may need to verify your identity before fulfilling a request. Some rights are subject to exceptions under law.</p>
         <p>For UK users, the Information Commissioner&#x27;s Office is the supervisory authority: <a href="https://ico.org.uk/" rel="noopener noreferrer" target="_blank">ico.org.uk</a>. If you are in the EEA, you may contact your local data protection authority.</p>
         <h2 id="other-people-s-information">15. Other people&#x27;s information</h2>
