@@ -95,6 +95,10 @@
             <p>Opens, never openers. Nothing identifying is recorded, so one
             person opening a link twice and two people opening it once are
             the same two numbers.</p>
+            <p>Opens can run ahead of sends, and that is the good news rather
+            than an error: the app's share button is the only thing that
+            counts a send, so a link somebody forwards, or pastes straight
+            into a browser, is an open with no send behind it.</p>
             <div class="funnel" id="shares"></div>
           </div>
 
@@ -316,18 +320,36 @@
          link nobody opened. */
       function drawShares(f) {
         var sent = f.sent || 0;
-        function pct(n) { return sent ? Math.round((n / sent) * 100) + '% of sent' : ''; }
+
+        /* The ceiling is the larger of sent and opened, not sent.
+           A link can be opened without the app's share button ever
+           counting it — somebody forwards the URL, or it is pasted
+           straight into a browser — so opens legitimately run ahead of
+           sends, and a bar measured against sends alone would sit pinned
+           at full width telling you nothing. */
+        var ceiling = Math.max(sent, f.opened || 0);
+
+        /* Over 100% is the good news, not an error: one share that gets
+           forwarded is several opens. Said as a ratio rather than a
+           percentage, because "250% of sent" reads like a bug. */
+        function against(n) {
+          if (!sent) return 'no shares sent yet';
+          return n > sent ? (n / sent).toFixed(1) + '\u00d7 per share'
+                          : Math.round((n / sent) * 100) + '% of sent';
+        }
+        function andWeek(n) { return n ? ', ' + n + ' this week' : ''; }
+
         el('shares').innerHTML = rungs([
-          { name: 'Shared', n: sent, of: sent, label: String(sent),
+          { name: 'Shared', n: sent, of: ceiling, label: String(sent),
             note: f.sent_7d + ' in the last week' },
-          { name: 'Opened', n: f.opened, of: sent, label: String(f.opened),
-            note: pct(f.opened) + (f.opened_7d ? ', ' + f.opened_7d + ' this week' : '') },
-          { name: 'Played', n: f.played, of: sent, label: String(f.played),
-            note: pct(f.played) + (f.played_7d ? ', ' + f.played_7d + ' this week' : '') },
-          { name: 'Heard out', n: f.finished, of: sent, label: String(f.finished),
-            note: pct(f.finished) },
-          { name: 'Wanted the app', n: f.wanted, of: sent, label: String(f.wanted),
-            note: pct(f.wanted) },
+          { name: 'Opened', n: f.opened, of: ceiling, label: String(f.opened),
+            note: against(f.opened) + andWeek(f.opened_7d) },
+          { name: 'Played', n: f.played, of: ceiling, label: String(f.played),
+            note: against(f.played) + andWeek(f.played_7d) },
+          { name: 'Heard out', n: f.finished, of: ceiling, label: String(f.finished),
+            note: against(f.finished) },
+          { name: 'Wanted the app', n: f.wanted, of: ceiling, label: String(f.wanted),
+            note: against(f.wanted) },
         ]);
       }
 
