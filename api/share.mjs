@@ -63,7 +63,7 @@ function mmss(ms) {
    so nothing is rendered here. What the page does need from the server is
    the envelope itself. See the script at the foot of playerPage. */
 
-const CSS_V = '2026-12-20c';
+const CSS_V = '2026-12-20d';
 
 function shell(head, body, status) {
   return `<!doctype html>

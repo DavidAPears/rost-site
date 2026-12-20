@@ -642,3 +642,41 @@ button:disabled{opacity:0.38;cursor:not-allowed}
 .lane .wrap{display:flex;flex-direction:column}
 .lane .wrap + .wrap{margin-top:9px}
 .lane .meter i{display:block;height:100%;background:var(--lime);border-radius:2px}
+
+/* ---------- spark cards ---------- */
+/* A number on its own says how much. The line beside it says which way,
+   which on a dashboard somebody checks once a week is the part that
+   changes what they do next. */
+.spark{display:flex;flex-direction:column;gap:14px}
+.sparktop{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.sparktop .ic{width:17px;height:17px;fill:var(--lime);opacity:0.75;align-self:center}
+.sparklabel{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:0.9375rem}
+.sparkval{
+  font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;
+  font-size:clamp(1.7rem,3vw,2.3rem);line-height:1;font-variant-numeric:tabular-nums;
+  color:var(--text);
+}
+.sparkbody{display:flex;align-items:center;gap:14px}
+.sparkline{flex:1;min-width:0;height:72px;display:block;overflow:visible}
+/* The stroke keeps its width while the box stretches, which is the whole
+   reason this can be drawn once and scaled to any column. */
+.sparkline path,.sparkline circle{vector-effect:non-scaling-stroke}
+.delta{
+  flex:none;border-radius:999px;padding:5px 11px;font-size:0.8125rem;font-weight:600;
+  font-variant-numeric:tabular-nums;background:rgba(230,255,77,0.1);color:var(--lime);
+}
+.delta.down{background:rgba(255,107,90,0.12);color:var(--danger)}
+.delta.flat{background:rgba(247,247,241,0.06);color:var(--dim)}
+.sparknote{margin:0;color:var(--dim);font-size:0.8125rem}
+/* Nothing to draw yet. A dashed baseline reads as "no data" where a flat
+   solid line reads as "zero", and those are not the same claim. */
+.spark[data-empty="true"] .sparkval{color:var(--dim)}
+.spark[data-empty="true"] .sparkline path{stroke-dasharray:4 5;opacity:0.5}
+/* The open report count, on the tab you act from. */
+.seg button .badge{
+  display:inline-flex;align-items:center;justify-content:center;min-width:19px;
+  height:19px;padding:0 6px;margin-left:9px;border-radius:999px;
+  background:var(--danger);color:#1A0B08;font-size:0.6875rem;font-weight:700;
+  letter-spacing:0;vertical-align:middle;
+}
+.seg button.on .badge{background:var(--ink);color:var(--danger)}

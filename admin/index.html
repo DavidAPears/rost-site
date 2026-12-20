@@ -18,7 +18,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/assets/site.css?v=2026-12-20c" />
+    <link rel="stylesheet" href="/assets/site.css?v=2026-12-20d" />
   </head>
 
   <body>
@@ -69,13 +69,26 @@
 
           <div class="seg" id="tabs" style="margin-top:18px">
             <button type="button" data-tab="stats" class="on">Stats</button>
-            <button type="button" data-tab="reports">Reports</button>
+            <button type="button" data-tab="reports">Reports<span class="badge" id="report-badge" hidden></span></button>
           </div>
 
           <div class="notice bad" id="dash-error" role="alert"></div>
 
           <div id="tab-stats">
           <div class="tiles" id="tiles"></div>
+
+          <!-- Two that deserve more than a cube. "Active this week" is the
+               one number on this page that is meaningless without its
+               direction, and revenue is the one everybody will look for
+               first the moment Create takes money. -->
+          <div class="duo">
+            <div class="panel">
+              <div class="spark" id="spark-active"></div>
+            </div>
+            <div class="panel">
+              <div class="spark" id="spark-revenue"></div>
+            </div>
+          </div>
 
           <!-- Order is hierarchy. The cubes are the headline, the journey
                says where everybody went, growth and retention sit side by
@@ -258,7 +271,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"></script>
-    <script src="/assets/icons.js?v=2026-12-20c"></script>
+    <script src="/assets/icons.js?v=2026-12-20d"></script>
     <script src="/assets/supabase.js"></script>
     <script src="/assets/reveal.js" defer></script>
     <script>
@@ -319,21 +332,112 @@
           '</div>';
       }
 
+      /* ---------- spark cards ---------- */
+      /* One path for the line and one for the area under it. The stroke is
+         non-scaling, so this is drawn once in a 300x72 box and stretched to
+         whatever column it lands in without the line getting fatter. */
+      function sparkline(values, id) {
+        var W = 300, H = 72, pad = 5;
+        var n = values.length;
+        if (n < 2) return '<svg class="sparkline" viewBox="0 0 ' + W + ' ' + H +
+          '" preserveAspectRatio="none" aria-hidden="true">' +
+          '<path d="M0 ' + (H / 2) + ' L' + W + ' ' + (H / 2) + '" fill="none" ' +
+          'stroke="var(--dim)" stroke-width="2"/></svg>';
+
+        var lo = Math.min.apply(null, values), hi = Math.max.apply(null, values);
+        var span = hi - lo || 1;
+        var pts = values.map(function (v, i) {
+          return [(i / (n - 1)) * W, H - pad - ((v - lo) / span) * (H - pad * 2)];
+        });
+        var line = pts.map(function (p, i) {
+          return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+        }).join(' ');
+        var last = pts[n - 1];
+
+        return '<svg class="sparkline" viewBox="0 0 ' + W + ' ' + H + '" ' +
+          'preserveAspectRatio="none" role="img" aria-label="' + n +
+          ' days, ending at ' + values[n - 1] + '">' +
+          '<defs><linearGradient id="' + id + '-fill" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="#E6FF4D" stop-opacity="0.28"/>' +
+            '<stop offset="100%" stop-color="#E6FF4D" stop-opacity="0"/>' +
+          '</linearGradient></defs>' +
+          '<path d="' + line + ' L' + W + ' ' + H + ' L0 ' + H + ' Z" ' +
+            'fill="url(#' + id + '-fill)" stroke="none"/>' +
+          '<path d="' + line + '" fill="none" stroke="#E6FF4D" stroke-width="2" ' +
+            'stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" ' +
+            'r="3.5" fill="#E6FF4D" stroke="var(--surface)" stroke-width="2"/>' +
+        '</svg>';
+      }
+
+      /* Across the whole window, not against yesterday: a single quiet day
+         is not a trend and a dashboard that shouts about one is noise. */
+      function delta(values) {
+        if (values.length < 2) return '';
+        var first = values[0], last = values[values.length - 1];
+        if (!first) return last ? '<span class="delta">new</span>'
+                                : '<span class="delta flat">nothing yet</span>';
+        var pct = Math.round(((last - first) / first) * 100);
+        if (pct === 0) return '<span class="delta flat">level</span>';
+        return '<span class="delta' + (pct < 0 ? ' down' : '') + '">' +
+               (pct > 0 ? '+' : '') + pct + '%</span>';
+      }
+
+      function sparkCard(o) {
+        var empty = !o.values || !o.values.some(function (v) { return v > 0; });
+        return '<div class="sparktop">' +
+            '<span class="sparklabel">' + ic(o.icon) + esc(o.label) +
+              '<button type="button" class="tip" aria-expanded="false" aria-label="What ' +
+              esc(o.label) + ' means"><span aria-hidden="true">?</span>' +
+              '<span class="tipbox" role="tooltip">' + o.tip + '</span></button></span>' +
+            '<span class="sparkval">' + o.value + '</span>' +
+          '</div>' +
+          '<div class="sparkbody">' + sparkline(o.values || [], o.id) +
+            (empty ? '' : delta(o.values)) + '</div>' +
+          '<p class="sparknote">' + o.note + '</p>';
+      }
+
+      function drawActive(rows, fallback) {
+        var el2 = el('spark-active');
+        var values = (rows || []).map(function (r) { return Number(r.people) || 0; });
+        var latest = values.length ? values[values.length - 1] : (fallback || 0);
+        var empty = !values.some(function (v) { return v > 0; });
+        el2.setAttribute('data-empty', String(empty));
+        el2.innerHTML = sparkCard({
+          id:'active', icon:'pulse', label:'Active this week', value:latest,
+          values:values,
+          note: values.length
+            ? 'People who recorded or messaged, over the last ' + values.length + ' days'
+            : 'People who recorded or messaged in the last 7 days',
+          tip:'<b>People</b>, not recordings. Somebody counts if they recorded or ' +
+              'sent a message in the seven days ending on that day. The line is ' +
+              'that same number asked once for every day of the last month, so ' +
+              'the figure beside the label is the last point on it. Nothing here ' +
+              'records a login, so a person who only listened is not counted.',
+        });
+      }
+
+      /* No data, and none invented. A dashboard carrying a plausible
+         fabricated number is worse than one carrying none, because the
+         fabricated one gets quoted. */
+      function drawRevenue() {
+        var el2 = el('spark-revenue');
+        el2.setAttribute('data-empty', 'true');
+        el2.innerHTML = sparkCard({
+          id:'revenue', icon:'trending-up', label:'Revenue', value:'Not yet',
+          values:[], note:'Nothing is charged and nothing is taken. This is where it will live.',
+          tip:'RÖST takes no money today. When Create has a paid marketplace this ' +
+              'card fills in, and until then it holds its place rather than ' +
+              'showing a zero that could be mistaken for a measurement.',
+        });
+      }
+
       function drawCounts(c) {
         el('tiles').innerHTML = [
           tile({ icon:'people', name:'Accounts', value:c.accounts,
                  note:c.accounts_new_7d + ' in the last week',
                  tip:'Every profile ever created, whether or not it has ever ' +
                      'recorded anything. Deleting an account removes it from here.' }),
-          /* Was "Spoke this week", which is not a sentence and does not say
-             what it counts. It is people, it is seven days, and "active" is
-             the word every other dashboard in the world uses for it. */
-          tile({ icon:'pulse', name:'Active this week', value:c.active_7d,
-                 note:'people who recorded or messaged',
-                 tip:'<b>People</b>, not recordings, and only the <b>last seven ' +
-                     'days</b>. Somebody counts if they recorded or sent a message. ' +
-                     'Nothing here records a login, so a person who opened the app ' +
-                     'and only listened is not counted.' }),
           tile({ icon:'mic', name:'Recordings', value:c.recordings,
                  note:c.recordings_7d + ' this week &middot; ' + bytes(c.audio_bytes),
                  tip:'<b>Recordings</b>, not people, and <b>all time</b>, not this ' +
@@ -358,12 +462,16 @@
                  tip:'Email addresses given on rost.fyi to hear when London opens. ' +
                      'A count, never the addresses: this page has no way to read ' +
                      'them and no version of it that does.' }),
-          tile({ icon:'flag', name:'Open reports', value:c.reports_open,
-                 warn:c.reports_open > 0,
-                 note:c.reports_open ? 'needs somebody' : 'nothing waiting',
-                 tip:'Safety reports in the <b>open</b> state. They are read in the ' +
-                     'Reports tab, which is behind a second phrase.' }),
         ].join('');
+
+        /* Open reports is not a quantity, it is something to do, so it sits
+           on the tab you would do it from rather than in a row of volumes
+           where its red fights six tiles that are only ever counting. It
+           also takes the cubes to a round six, which fills the row instead
+           of leaving one stranded underneath. */
+        var badge = el('report-badge');
+        badge.textContent = c.reports_open;
+        badge.hidden = !c.reports_open;
 
         /* ---------- capacity ---------- */
         /* A vinyl record filling up, and a database filling up. Both are
@@ -825,8 +933,16 @@
           db.rpc('get_weekly_cohorts'),
           db.rpc('get_waitlist_count'),
           db.rpc('get_share_funnel'),
+          /* New, and the page has to work before the migration that adds it
+             is applied. A missing function is an error on this one promise
+             and nothing else, and the card falls back to the single number
+             it has always had. */
+          db.rpc('get_daily_active', { p_days: 30 }),
         ]);
-        var bad = out.filter(function (r) { return r.error; });
+        /* The activity series is allowed to be missing: it ships with a
+           migration, and the dashboard should not shout about the gap
+           between deploying this page and applying that. */
+        var bad = out.filter(function (r, i) { return r.error && i !== 6; });
         if (bad.length) {
           say(el('dash-error'), 'Could not read some of the numbers: ' + bad[0].error.message);
         }
@@ -850,6 +966,9 @@
               : 'unavailable',
           }));
         }
+        drawActive(out[6] && !out[6].error ? out[6].data : null,
+                   counts ? counts.active_7d : 0);
+        drawRevenue();
         if (out[0].data) drawJourney(out[0].data);
         if (share) drawShares(share);
         if (out[3].data) drawCohorts(out[3].data);
