@@ -36,11 +36,24 @@ createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   let path = decodeURIComponent(url.pathname);
 
+  /* The share card, which is a function too. Same contract as /r/<id>:
+     Vercel routes /api/* to the matching file, so this does the same. */
+  const og = /^\/api\/og\/?$/.exec(path);
+  if (og) {
+    const card = (await import('./api/og.mjs?t=' + Date.now())).default;
+    await card({ query: { id: url.searchParams.get('id') || '' } }, {
+      setHeader(k, v) { res.setHeader(k, v); return this; },
+      status(code) { res.statusCode = code; return this; },
+      send(body) { res.end(body); return this; },
+    });
+    return;
+  }
+
   /* The one rewrite in vercel.json. */
   const shared = /^\/r\/([^/]+)\/?$/.exec(path);
   if (shared) {
     await share({ query: { id: shared[1] } }, {
-      setHeader: (k, v) => res.setHeader(k, v),
+      setHeader(k, v) { res.setHeader(k, v); return this; },
       status(code) { res.statusCode = code; return this; },
       send(body) { res.end(body); return this; },
     });

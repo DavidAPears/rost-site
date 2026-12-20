@@ -1,6 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/r/:id", "destination": "/api/share?id=:id" }
-  ]
+    {
+      "source": "/r/:id",
+      "destination": "/api/share?id=:id"
+    }
+  ],
+  "functions": {
+    "api/og.mjs": {
+      "includeFiles": "assets/fonts/**",
+      "maxDuration": 30
+    }
+  }
 }

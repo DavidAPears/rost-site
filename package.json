@@ -1,0 +1,11 @@
+{
+  "name": "rost-site",
+  "private": true,
+  "type": "module",
+  "description": "rost.fyi. Static HTML and two serverless functions. There is deliberately no build step: these dependencies exist only so api/og.mjs can draw a share card, and nothing else in the site imports anything.",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "satori": "0.12.1",
+    "@resvg/resvg-js": "2.6.2"
+  }
+}

@@ -223,11 +223,17 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
     <meta property="og:url" content="${esc(canonical)}" />
     <meta property="og:title" content="${esc(ogTitle)}" />
     <meta property="og:description" content="A voice note on R&Ouml;ST. Less scrolling. More listening." />
-    <meta property="og:image" content="https://rost.fyi/assets/share.jpg" />
+    <!-- Drawn per post: this person's photograph, their name and the shape
+         of this recording. Every shared note used to carry the same landing
+         page screenshot, which told a chat thread nothing about whose voice
+         it was. See api/og.mjs. -->
+    <meta property="og:image" content="https://rost.fyi/api/og?id=${esc(post.post_id)}" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${esc(ogTitle)}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://rost.fyi/assets/share.jpg" />
+    <meta name="twitter:image" content="https://rost.fyi/api/og?id=${esc(post.post_id)}" />
     <!-- og:audio is deliberately absent. The only URL we can put in it is a
          signed one, a preview can be cached for longer than the signature
          lives, and a link that plays nothing is worse than one that simply
@@ -510,6 +516,26 @@ function gonePage() {
   return shell(head, body);
 }
 
+/**
+ * Ask the card renderer to warm up, and do not wait for it.
+ *
+ * A crawler fetches this page first and the image a moment later. Kicking
+ * the renderer now means the container is already up, and often the CDN
+ * already holds the PNG, by the time the image is asked for. Without this
+ * the crawler's one and only fetch is the 3.7 second cold one, and a
+ * crawler that times out caches the failure permanently.
+ *
+ * Deliberately not awaited and deliberately unable to throw. This runs on
+ * the path that serves somebody a voice note, and nothing about a picture
+ * is allowed to slow that down or break it.
+ */
+function warmCard(id) {
+  try {
+    fetch(`https://rost.fyi/api/og?id=${encodeURIComponent(id)}`, { method: 'GET' })
+      .catch(() => {});
+  } catch { /* nothing here is worth a failed page */ }
+}
+
 export default async function handler(req, res) {
   const id = (req.query && req.query.id) || '';
 
@@ -540,6 +566,11 @@ export default async function handler(req, res) {
     res.status(404).send(gonePage());
     return;
   }
+
+  /* The crawler is here for the page and will want the card next. */
+
+  warmCard(id);
+
 
   let audioUrl = null;
   try {
