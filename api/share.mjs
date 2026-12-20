@@ -63,7 +63,27 @@ function mmss(ms) {
    so nothing is rendered here. What the page does need from the server is
    the envelope itself. See the script at the foot of playerPage. */
 
-const CSS_V = '2026-12-20e';
+/* src/lib/time-ago.ts in the app, ported rather than reinvented, so a note
+   that reads "9w ago" on a phone reads "9w ago" when somebody shares it.
+   Deliberately coarse: eleven minutes and fourteen minutes are the same
+   thing to a reader. Anything in the future reads as "just now", because a
+   clock skewed by a few seconds is likelier than a post from tomorrow. */
+const MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
+const WEEK = 7 * DAY, YEAR = 365 * DAY;
+
+function timeAgo(iso) {
+  const then = Date.parse(iso);
+  if (Number.isNaN(then)) return '';
+  const elapsed = Date.now() - then;
+  if (elapsed < MINUTE) return 'just now';
+  if (elapsed < HOUR) return Math.floor(elapsed / MINUTE) + 'm ago';
+  if (elapsed < DAY) return Math.floor(elapsed / HOUR) + 'h ago';
+  if (elapsed < WEEK) return Math.floor(elapsed / DAY) + 'd ago';
+  if (elapsed < YEAR) return Math.floor(elapsed / WEEK) + 'w ago';
+  return Math.floor(elapsed / YEAR) + 'y ago';
+}
+
+const CSS_V = '2026-12-20f';
 
 function shell(head, body, status) {
   return `<!doctype html>
@@ -87,13 +107,21 @@ ${head}
       .note{width:min(100%,520px);background:rgba(10,19,17,0.72);
             border:1px solid var(--edge);border-radius:18px;
             padding:clamp(20px,2.6vw,32px)}
-      .who{display:flex;align-items:center;gap:12px;justify-content:center;margin:0 0 clamp(14px,2vw,20px)}
-      .who img{width:42px;height:42px;border-radius:50%;object-fit:cover;display:block;flex:none}
-      .who .initial{width:42px;height:42px;border-radius:50%;flex:none;display:flex;
-                    align-items:center;justify-content:center;background:rgba(230,255,77,0.12);
-                    color:var(--lime);font-weight:700}
-      .who b{display:block;font-size:0.9375rem;color:var(--text);line-height:1.2}
-      .who span{display:block;font-size:0.8125rem;color:var(--dim)}
+      /* The note screen's header, as the app draws it: a square portrait
+         with a 16px radius rather than a circle, the name under it in the
+         display face, and how old it is under that. */
+      .who{display:flex;flex-direction:column;align-items:center;gap:6px;
+           margin:0 0 clamp(6px,1vw,10px)}
+      .who img,.who .initial{width:72px;height:72px;border-radius:16px;display:block;
+                             flex:none;object-fit:cover;margin-bottom:6px}
+      .who .initial{display:flex;align-items:center;justify-content:center;
+                    background:rgba(230,255,77,0.12);color:var(--lime);
+                    font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;
+                    font-size:1.75rem}
+      .who b{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;
+             font-size:clamp(1.9rem,5vw,2.5rem);line-height:1.1;
+             letter-spacing:-0.02em;color:var(--text)}
+      .who time{font-size:0.875rem;color:var(--muted)}
       .note h1{font-size:clamp(1.25rem,2.2vw,1.65rem);line-height:1.2;
                letter-spacing:-0.02em;margin:0 0 clamp(16px,2vw,24px);color:var(--text)}
       /* The gaps are sized for the orb at full voice, not at rest. It
@@ -147,8 +175,6 @@ ${head}
                  font-size:clamp(2.4rem,8vw,3.4rem);line-height:1;color:var(--lime);
                  font-variant-numeric:tabular-nums;letter-spacing:-0.02em;
                  margin:clamp(14px,2vw,22px) 0 0}
-      .countdown[data-playing="false"]{color:var(--muted)}
-      .when{margin:clamp(14px,2vw,20px) 0 0;color:var(--dim);font-size:0.8125rem}
       .after{display:flex;flex-direction:column;align-items:center;gap:12px}
       .after p{margin:0;color:var(--muted);font-size:0.9375rem}
       .gone h1{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:0 0 12px}
@@ -164,7 +190,9 @@ ${body}
 function playerPage(post, audioUrl, avatarUrl, canonical) {
   const title = (post.title || '').trim();
   const name = post.author_name || 'Someone';
-  const handle = post.author_handle ? '@' + post.author_handle : '';
+  /* The handle is deliberately not shown. The app's note screen does not
+     show one either, and a name plus a face is enough for a stranger who
+     followed a link. It stays in the RPC for whoever wants it next. */
   /* The untitled case has to read as a sentence. Plenty of notes have no
      title and "undefined by Maya" in somebody's WhatsApp is worse than
      saying nothing clever at all. */
@@ -198,8 +226,12 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
          does not offer to. -->`;
 
   const avatar = avatarUrl
-    ? `<img src="${esc(avatarUrl)}" alt="" width="42" height="42" />`
+    ? `<img src="${esc(avatarUrl)}" alt="" width="72" height="72" />`
     : `<span class="initial" aria-hidden="true">${esc(name.trim().charAt(0).toUpperCase() || '?')}</span>`;
+  /* Shown as "9w ago", kept as a real date in the attribute. A stranger
+     who followed a link wants to know roughly how old this is; a machine,
+     and anybody who hovers, can still have the exact day. */
+  const age = post.published_at ? timeAgo(post.published_at) : '';
 
   const body = `    <main class="listen">
       <a class="mark" href="/"><img src="/assets/wordmark.png" alt="R&Ouml;ST" width="420" height="111" /></a>
@@ -207,10 +239,8 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
       <article class="note">
         <div class="who">
           ${avatar}
-          <span>
-            <b>${esc(name)}</b>
-            ${handle ? `<span>${esc(handle)}</span>` : ''}
-          </span>
+          <b>${esc(name)}</b>
+          ${age ? `<time datetime="${esc(post.published_at)}" title="${esc(when)}">${esc(age)}</time>` : ''}
         </div>
 
         ${title ? `<h1>${esc(title)}</h1>` : ''}
@@ -225,7 +255,7 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
         <span class="countdown" id="time" data-playing="false"
               aria-label="Time remaining">${mmss(post.duration_ms)}</span>
 
-        ${when ? `<p class="when">${esc(when)}</p>` : ''}
+
       </article>
 
       <div class="after">
@@ -314,7 +344,12 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
         function paintTime() {
           var d = span();
           var left = Math.max(0, d - audio.currentTime);
-          time.textContent = clock(audio.paused && !audio.currentTime ? d : Math.ceil(left));
+          /* Rounded up at rest as well as while running. Flooring one and
+             rounding up the other made the clock jump from 0:05 to 0:06 the
+             instant somebody pressed play, which reads as a fault. Up is
+             right for a countdown anyway: it shows 0:01 through the final
+             second rather than sitting on 0:00 while somebody is talking. */
+          time.textContent = clock(Math.ceil(audio.paused && !audio.currentTime ? d : left));
           time.setAttribute('data-playing', audio.paused ? 'false' : 'true');
         }
         audio.addEventListener('loadedmetadata', paintTime);
