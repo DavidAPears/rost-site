@@ -78,19 +78,74 @@ start both as early as possible.
 
 ---
 
-## Still mine, blocked on you
+## Deep links: no rost.fyi link has ever opened the app
 
-- `/.well-known/assetlinks.json` needs the Play **app signing**
-  SHA-256, from Setup then App integrity. **Not the upload key**: that
-  produces a file that looks right and verifies nothing.
-- `/.well-known/apple-app-site-association` needs an Apple Team ID.
+Worth reading properly rather than as a checklist item, because it is
+not what it looks like from the outside.
+
+You shared a voice note today and the web page opened. That reads like
+the fallback working. It is currently the **only** thing that can
+happen, and it will stay that way until two files exist on this server.
+
+The app has declared the links correctly for weeks: Android
+`autoVerify` on `rost.fyi/r/*` and `/j/*`, iOS `associatedDomains` for
+both hosts. **A declaration by the app is a request. The file on the
+server is the permission.** Both files are 404 today, so Android asks
+to verify a domain that does not answer, verification fails, and the
+link goes to the browser.
+
+So we are in the worse half rather than neither half: the app is
+already asking, and nothing is answering.
+
+### The two values only you can fetch
+
+| Value | Where |
+| --- | --- |
+| **App signing SHA-256** | Play Console, Setup, App integrity, **App signing key** |
+| **Apple Team ID** | developer.apple.com, Membership. Ten characters. |
+
+**The one that catches everybody.** Play App Signing is on by default
+for every new app, which means Google re-signs your build with its own
+certificate. The upload key EAS holds is *not* what reaches the phone.
+Use the upload key and Android simply never verifies, with no error
+reported anywhere, and you will spend an afternoon wondering why.
+
+### Then it is one command
+
+```
+python3 scripts/write-deep-link-files.py --sha256 <FINGERPRINT> --team-id <TEAMID>
+git add .well-known && git commit && git push
+```
+
+It refuses a malformed value rather than writing a file. The files are
+deliberately **not** in the repository with placeholders in them: a
+file containing `<TEAMID>` is worse than a 404, because it looks like
+it works and fails silently forever.
+
+Afterwards, check the Apple one comes back as `application/json` with
+**no redirect**. Apple follows none, and a redirect kills it silently.
+
+### What is already done
+
+- **`rost.fyi/r/<id>`**, the shared voice note page. Live.
+- **`rost.fyi/j/<CODE>`**, where a room invite lands. Live. It shows
+  the code large and selectable and tells somebody what to do with it,
+  because the app shares invites as words and that fallback has to
+  survive. It does not look the code up: a join code is a capability,
+  and resolving it here would confirm whether any eight character
+  string is a live room.
+- The app side, on branch `room-invite-links`, waiting on the files.
+
+The app's invite message still reads as instructions rather than
+carrying a link, on purpose. It gains the link the day these files go
+live, not before, because an invite carrying a 404 is worse than one
+carrying instructions.
+
+---
+
+## Also mine, blocked on you
+
 - Store links in the footer, once there is a listing.
-
-The app already declares `autoVerify` deep links for `rost.fyi/r/*`, so
-we are in the worse half rather than neither: Android is being asked to
-verify a domain whose file is a 404, which fails, and a shared link
-opens the browser. Correct fallback, nothing broken, but those two
-files are the last piece.
 
 ---
 
@@ -120,7 +175,8 @@ App Attest exists. Android first is not a preference. I would hold the
 Twenty seconds. Every file parses, one stylesheet version across all
 thirteen pages, the share card survives nine shapes people can type,
 145 internal links resolve, every page answers and an unknown path
-404s, and nothing published calls itself a draft.
+404s, room invites accept real codes and refuse four near misses, and
+nothing published calls itself a draft.
 
 There is no CI here and no framework to catch anything. This is the
 safety net.
@@ -135,4 +191,7 @@ documents. Policy pages indexed and in the sitemap. The admin dashboard
 rebuilt around the shape of each number rather than six identical bar
 charts. A share funnel that counts opens without counting people. A
 share card drawn per voice note. A 404 page. The backdrop video no
-longer costs a phone 1.5MB. Em dashes gone from the repository.
+longer costs a phone 1.5MB. Em dashes gone from the repository. The
+card around the share page gone, so the orb sits on black. A page for
+room invites. And `preflight.sh`, which is the only thing standing in
+for CI.
