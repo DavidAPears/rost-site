@@ -85,6 +85,20 @@
           </div>
 
           <div class="panel">
+            <h2>What a share did</h2>
+            <p>The only loop in this product that grows it. Sent is the app's
+            share button and has counted since the beginning; the other four
+            are reported by <code>rost.fyi/r/&lt;id&gt;</code> and only count
+            from the day that page started reporting them, so an open rate
+            under one early on is the website being younger than the share
+            button rather than a share nobody opened.</p>
+            <p>Opens, never openers. Nothing identifying is recorded, so one
+            person opening a link twice and two people opening it once are
+            the same two numbers.</p>
+            <div class="funnel" id="shares"></div>
+          </div>
+
+          <div class="panel">
             <h2>Recording lengths</h2>
             <p>Against a thirty second ceiling. Anything over it means
             something is wrong rather than that somebody was chatty.</p>
@@ -293,6 +307,27 @@
           { name: 'Database', n: c.database_bytes, of: 524288000,
             label: bytes(c.database_bytes),
             note: Math.round((c.database_bytes / 524288000) * 100) + '% of 500 MB' },
+        ]);
+      }
+
+      /* Every rung is measured against shares sent, not against the rung
+         above it. Each step as a fraction of the whole is the number worth
+         watching — "half the people who opened it pressed play" flatters a
+         link nobody opened. */
+      function drawShares(f) {
+        var sent = f.sent || 0;
+        function pct(n) { return sent ? Math.round((n / sent) * 100) + '% of sent' : ''; }
+        el('shares').innerHTML = rungs([
+          { name: 'Shared', n: sent, of: sent, label: String(sent),
+            note: f.sent_7d + ' in the last week' },
+          { name: 'Opened', n: f.opened, of: sent, label: String(f.opened),
+            note: pct(f.opened) + (f.opened_7d ? ', ' + f.opened_7d + ' this week' : '') },
+          { name: 'Played', n: f.played, of: sent, label: String(f.played),
+            note: pct(f.played) + (f.played_7d ? ', ' + f.played_7d + ' this week' : '') },
+          { name: 'Heard out', n: f.finished, of: sent, label: String(f.finished),
+            note: pct(f.finished) },
+          { name: 'Wanted the app', n: f.wanted, of: sent, label: String(f.wanted),
+            note: pct(f.wanted) },
         ]);
       }
 
@@ -572,6 +607,7 @@
           db.rpc('get_recording_lengths'),
           db.rpc('get_weekly_cohorts'),
           db.rpc('get_waitlist_count'),
+          db.rpc('get_share_funnel'),
         ]);
         var bad = out.filter(function (r) { return r.error; });
         if (bad.length) {
@@ -588,6 +624,15 @@
           el('tiles').insertAdjacentHTML('beforeend',
             '<div class="tile"><span class="k">Waiting</span><span class="v">' +
             out[4].data + '</span><span class="n">on the launch list</span></div>');
+        }
+        /* One row, or none if the caller is not staff. */
+        if (out[5].data && out[5].data[0]) {
+          var f = out[5].data[0];
+          drawShares(f);
+          el('tiles').insertAdjacentHTML('beforeend',
+            '<div class="tile"><span class="k">Shares</span><span class="v">' + f.sent +
+              '</span><span class="n">' + f.played + ' played, ' +
+              (f.sent ? Math.round((f.played / f.sent) * 100) + '%' : '0%') + '</span></div>');
         }
       }
 

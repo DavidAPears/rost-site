@@ -231,10 +231,11 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
 
       <div class="after">
         <p>R&Ouml;ST. Vocal media, not social media.</p>
-        <a class="pill" href="/">Get early access</a>
+        <a class="pill" id="want" href="/">Get early access</a>
       </div>
     </main>
 
+    <script src="/assets/supabase.js?v=${CSS_V}"></script>
     <script src="/assets/glyphs.js?v=${CSS_V}"></script>
     <script src="/assets/ribbon.js?v=${CSS_V}"></script>
     <script src="/assets/orb.js?v=${CSS_V}"></script>
@@ -256,6 +257,48 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
         }
         function span() {
           return (total ? total / 1000 : 0) || (isFinite(audio.duration) ? audio.duration : 0);
+        }
+
+        /* ---------- what this share actually did ----------
+           Four numbers, and nothing else. No identifier is sent and none
+           is asked for: the database column list is the whole of it, and
+           migration 179 has an assertion that fails if that ever changes.
+
+           Reported from here rather than from the function because the
+           function is cached at the edge for five minutes and would miss
+           most visits. It also means a WhatsApp preview fetching this page
+           for its card is not counted as somebody opening it, which is the
+           answer you want.
+
+           Fire and forget. keepalive so the one fired on the way to the
+           home page survives the navigation, and a dead network is not
+           allowed to break a page whose job is playing a voice note. */
+        var cfg = window.ROST || {};
+        function report(event) {
+          if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
+          try {
+            fetch(cfg.supabaseUrl + '/rest/v1/rpc/record_share_event', {
+              method: 'POST',
+              keepalive: true,
+              headers: {
+                'content-type': 'application/json',
+                apikey: cfg.supabaseAnonKey,
+                authorization: 'Bearer ' + cfg.supabaseAnonKey
+              },
+              body: JSON.stringify({ p_post_id: ${JSON.stringify(post.post_id)}, p_event: event })
+            }).catch(function () {});
+          } catch (e) { /* nothing here is worth a broken page */ }
+        }
+        report('opened');
+
+        var toldPlayed = false, toldFinished = false, toldWanted = false;
+        var want = document.getElementById('want');
+        if (want) {
+          want.addEventListener('click', function () {
+            if (toldWanted) return;
+            toldWanted = true;
+            report('wanted');
+          });
         }
 
         /* Ionicons, the same marks the app draws. See assets/glyphs.js. */
@@ -281,9 +324,17 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
         btn.addEventListener('click', function () {
           if (audio.paused) { audio.play().catch(function () {}); } else { audio.pause(); }
         });
-        audio.addEventListener('play', function () { paint(true); decide(); });
+        audio.addEventListener('play', function () {
+          paint(true);
+          decide();
+          /* Once per page. Pausing and carrying on is the same listen. */
+          if (!toldPlayed) { toldPlayed = true; report('played'); }
+        });
         audio.addEventListener('pause', function () { paint(false); paintTime(); });
-        audio.addEventListener('ended', function () { paint(false); paintTime(); });
+        audio.addEventListener('ended', function () {
+          paint(false); paintTime();
+          if (!toldFinished) { toldFinished = true; report('finished'); }
+        });
 
         /* Scrubbing, which the home page's transport has always had. Worth
            more here than there: somebody who followed a link into a stranger's

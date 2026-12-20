@@ -156,7 +156,26 @@ minted somewhere privileged anyway.
 a second product to keep in step and it sidesteps every age-assurance
 control the app has.
 
-### 9. The storage purge sweep has never run against a real queue
+### 9. The share funnel's legal basis
+
+`/r/<id>` now counts four things — opened, played, heard out, wanted
+the app — and `/admin` draws them against shares sent. The design is
+as thin as it can be: no account, no cookie, no device or session id,
+no IP, no user agent, nothing joinable, and migration 179 carries an
+assertion that fails if a later migration adds a column to that table
+which is not one of the four it already has.
+
+The question for whoever reviews the privacy policy is whether counts
+with no identifier are personal data at all. If they are not, nothing
+further is needed and §10 says the right thing already. If they are,
+this needs a lawful basis and probably a line in the cookie inventory.
+It is written up in §10 either way, so the reviewer is not discovering
+it.
+
+Worth knowing it undercounts on purpose: the page reports from the
+browser, so a WhatsApp link preview fetching the card is not an open.
+
+### 10. The storage purge sweep has never run against a real queue
 
 Deployed and scheduled weekly, Sunday 04:17 UTC. Deleting an account
 from `/delete` leaves the audio in the bucket until it runs. Worth one
@@ -166,12 +185,12 @@ real deletion and then:
 select count(*) from public.pending_storage_purges where purged_at is null;
 ```
 
-### 10. Play Console Data safety form
+### 11. Play Console Data safety form
 
 It has to point at `https://rost.fyi/delete`. The page existing is not
 the whole requirement.
 
-### 11. A Gmail filter on the `To:` address
+### 12. A Gmail filter on the `To:` address
 
 So mail to `safety@rost.fyi` labels itself rather than landing in the
 same place as everything else.
