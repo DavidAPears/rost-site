@@ -58,25 +58,51 @@ function mmss(ms) {
 
 /* The band under the play button, drawn from the waveform the recorder
    stored rather than from the audio, so it is there before a byte of the
-   file has loaded. */
+   file has loaded.
+
+   This is the app's `Waveform` component, in HTML. Same 48 bars, same
+   nearest-neighbour resampling, same 0.08 floor so a silent passage still
+   reads as part of the signal, and the same gradient — lime at the left
+   edge, mint at the right. The gradient runs across the whole row rather
+   than across the played part, so a bar keeps its colour as playback
+   passes it and the sweep reads as progress instead of as the picture
+   rearranging itself.
+
+   Not the ribbon. The ribbon is the app's other waveform, the silky one,
+   and it is deliberately memoryless — it says what is happening now and
+   nothing about how long this is or how far through it you are. The orb
+   above is already doing that job here. This has to be the one you can
+   navigate by. */
+const BARS = 48;
+const BAR_FLOOR = 0.08;
+const WAVE_FROM = [0xE6, 0xFF, 0x4D]; /* lime400, theme waveformActive */
+const WAVE_TO   = [0x9F, 0xE3, 0xD3]; /* mint300, theme waveformActiveEnd */
+
+function mix(t) {
+  const c = WAVE_FROM.map((from, i) => Math.round(from + (WAVE_TO[i] - from) * t));
+  return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+
 function bars(waveform) {
   const w = Array.isArray(waveform) && waveform.length ? waveform : null;
   if (!w) return '';
   const peak = Math.max(1, ...w);
-  const n = Math.min(w.length, 96);
-  const step = w.length / n;
-  const W = 300, H = 40, bw = (W / n) * 0.62;
-  let out = '';
-  for (let i = 0; i < n; i++) {
-    const v = w[Math.floor(i * step)] / peak;
-    const h = Math.max(2, v * H);
-    out += `<rect x="${(i * (W / n)).toFixed(2)}" y="${((H - h) / 2).toFixed(2)}" `
-         + `width="${bw.toFixed(2)}" height="${h.toFixed(2)}" rx="${(bw / 2).toFixed(2)}"/>`;
+  let off = '', on = '';
+  for (let i = 0; i < BARS; i++) {
+    const v = w[Math.min(w.length - 1, Math.floor((i / BARS) * w.length))] / peak;
+    const h = (Math.max(Math.min(v, 1), BAR_FLOOR) * 100).toFixed(1) + '%';
+    off += `<i style="height:${h}"></i>`;
+    on += `<i style="height:${h};background:${mix(i / (BARS - 1))}"></i>`;
   }
-  return `<svg class="wave" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
+  /* Two identical rows, the coloured one clipped to the playhead. One row
+     with bars recoloured individually would step a bar at a time; a clip
+     edge can sit mid-bar, which is what makes it travel. */
+  return `<span class="wave" role="img" aria-label="Audio waveform">`
+       + `<span class="wbars">${off}</span>`
+       + `<span class="wbars wplayed" id="wplayed">${on}</span></span>`;
 }
 
-const CSS_V = '2026-12-19a';
+const CSS_V = '2026-12-20a';
 
 function shell(head, body, status) {
   return `<!doctype html>
@@ -118,18 +144,30 @@ ${head}
            display:flex;align-items:center;justify-content:center;
            transition:transform 180ms cubic-bezier(.16,1,.3,1)}
       .orb:active{transform:scale(0.96)}
-      .orb canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+      /* The canvas overflows its button by a fifth on every side. The orb
+         rests at the same size it always did and now has somewhere to swell
+         to when somebody is talking; without the room it would simply clip
+         itself against the edge of its own canvas. */
+      .orb canvas{position:absolute;inset:-20%;width:140%;height:140%;display:block}
       /* Until the shader has a context, the button is still a button. */
       .orb:not([data-orb="on"])::before{content:"";position:absolute;inset:14%;
         border-radius:50%;background:radial-gradient(circle at 34% 30%,
           var(--lime), #2F6F66 58%, #07100E)}
       /* White rather than ink: the surface moves, so a dark glyph is legible
          on one frame and gone on the next. */
-      .orb svg{position:relative;z-index:1;width:26px;height:26px;fill:#fff;
+      /* 42px of box for a mark that fills 62.5% of its 512 canvas — the ink
+         the old triangle laid down at 26px, in the app's rounded outline. */
+      .orb svg{position:relative;z-index:1;width:42px;height:42px;fill:#fff;
                margin-left:4px;filter:drop-shadow(0 2px 6px rgba(4,11,10,0.75))}
       .orb[data-playing="true"] svg{opacity:0;margin-left:0}
       .meter{display:flex;align-items:center;gap:clamp(10px,1.4vw,16px)}
-      .wave{flex:1;min-width:0;height:40px;fill:var(--muted);opacity:0.55}
+      .wave{position:relative;flex:1;min-width:0;height:40px;display:block}
+      .wbars{position:absolute;inset:0;display:flex;align-items:center;gap:3px}
+      .wbars i{flex:1;min-height:3px;border-radius:999px;background:var(--dim)}
+      /* Clipped to nothing until something plays. Transitioned so the four
+         updates a second the audio element gives us arrive as a sweep
+         rather than as four jumps. */
+      .wplayed{clip-path:inset(0 100% 0 0);transition:clip-path 120ms linear}
       .dur{color:var(--muted);font-size:0.875rem;font-variant-numeric:tabular-nums;
            flex:none;margin-left:auto}
       .when{margin:clamp(14px,2vw,20px) 0 0;color:var(--dim);font-size:0.8125rem}
@@ -202,7 +240,7 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
         <div class="deck">
           <button type="button" id="play" class="orb" aria-label="Play this voice note">
             <canvas id="orbc" aria-hidden="true"></canvas>
-            <svg viewBox="0 0 12 12" id="glyph" aria-hidden="true"><polygon points="1,0 12,6 1,12"/></svg>
+            <svg viewBox="0 0 512 512" id="glyph" aria-hidden="true"></svg>
           </button>
         </div>
         <div class="meter">
@@ -214,11 +252,12 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
       </article>
 
       <div class="after">
-        <p>R&Ouml;ST is a voice-first social app.</p>
+        <p>R&Ouml;ST. Vocal media, not social media.</p>
         <a class="pill" href="/">Get early access</a>
       </div>
     </main>
 
+    <script src="/assets/glyphs.js?v=${CSS_V}"></script>
     <script src="/assets/orb.js?v=${CSS_V}"></script>
     <script>
       (function () {
@@ -232,22 +271,38 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
           var t = Math.max(0, Math.round(ms / 1000));
           return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
         }
+        /* Ionicons, the same marks the app draws. See assets/glyphs.js. */
+        var marks = window.ROST_GLYPHS || {};
         function paint(on) {
-          glyph.innerHTML = on
-            ? '<rect x="1" y="1" width="10" height="10"/>'
-            : '<polygon points="1,0 12,6 1,12"/>';
+          glyph.innerHTML = (on ? marks.pause : marks.play) || '';
           btn.setAttribute('data-playing', on ? 'true' : 'false');
           btn.setAttribute('aria-label', on ? 'Pause this voice note' : 'Play this voice note');
         }
+        paint(false);
         btn.addEventListener('click', function () {
           if (audio.paused) { audio.play().catch(function () {}); } else { audio.pause(); }
         });
         audio.addEventListener('play', function () { paint(true); });
         audio.addEventListener('pause', function () { paint(false); });
-        audio.addEventListener('ended', function () { paint(false); dur.textContent = mmss(total); });
+        audio.addEventListener('ended', function () {
+          paint(false); dur.textContent = mmss(total); played.style.clipPath = 'inset(0 100% 0 0)';
+        });
         audio.addEventListener('timeupdate', function () {
           dur.textContent = mmss((total || audio.duration * 1000) - audio.currentTime * 1000);
+          sweep();
         });
+
+        /* How far through, as a clip on the coloured row. timeupdate fires
+           about four times a second, which is why the CSS transition is
+           there: the number steps and the edge does not. */
+        var played = document.getElementById('wplayed');
+        function sweep() {
+          if (!played) return;
+          var span = (total || audio.duration * 1000) / 1000;
+          if (!span) return;
+          var at = Math.max(0, Math.min(1, audio.currentTime / span));
+          played.style.clipPath = 'inset(0 ' + ((1 - at) * 100).toFixed(2) + '% 0 0)';
+        }
 
         /* The orb reads its level from the waveform the recorder stored,
            indexed by where playback has got to, rather than from an

@@ -33,7 +33,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/assets/site.css?v=2026-12-19a" />
+    <link rel="stylesheet" href="/assets/site.css?v=2026-12-20a" />
 
     <script type="application/ld+json">
     {
@@ -187,7 +187,9 @@
       .hear-glyph{width:46px;height:46px;border-radius:50%;flex:none;
                   border:1.5px solid var(--lime);color:var(--lime);
                   display:flex;align-items:center;justify-content:center}
-      .hear-glyph svg{width:13px;height:13px;fill:currentColor;margin-left:2px}
+      /* 20px of box for a mark that fills 62.5% of its 512 canvas, which is
+         the same ink the old 12-unit triangle laid down at 13px. */
+      .hear-glyph svg{width:20px;height:20px;fill:currentColor;margin-left:2px}
       .hear:hover .hear-glyph{background:var(--lime);color:var(--ink)}
       .hear[data-playing="true"] .hear-glyph{background:var(--lime);color:var(--ink)}
 
@@ -301,7 +303,7 @@
                 <a class="pill" href="#early">Get early access</a>
                 <button type="button" class="hear" id="play" data-label="Hear what R&Ouml;ST sounds like">
                   <span class="hear-glyph">
-                    <svg viewBox="0 0 12 12" id="play-glyph" aria-hidden="true"><polygon points="1,0 12,6 1,12"/></svg>
+                    <svg viewBox="0 0 512 512" id="play-glyph" aria-hidden="true"></svg>
                   </span>
                   <span class="hear-text">Hear what R&Ouml;ST<br>sounds like.</span>
                 </button>
@@ -481,6 +483,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"></script>
     <script src="/assets/supabase.js"></script>
     <script src="/assets/waitlist.js" defer></script>
+    <script src="/assets/glyphs.js?v=2026-12-20a"></script>
     <script src="/assets/ribbon.js"></script>
     <script src="/assets/player.js" defer></script>
   </body>

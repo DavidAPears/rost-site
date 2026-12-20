@@ -3,8 +3,12 @@
  *
  * The WebGL renderer from beUI (https://beui.dev), MIT licensed. Transpiled
  * from their TypeScript with esbuild and wrapped as a global, because this
- * site has no build step and nothing to import with. The shader is theirs
- * and unchanged.
+ * site has no build step and nothing to import with. The shader is theirs,
+ * with one change of ours: the silhouette. beUI's orb grows by under 3% at
+ * full voice, which is a shimmer. Ours rests at the same size and swells
+ * and throbs to about 1.35 times it, because this is the play button on a
+ * page whose only job is a voice — it has to look like it is speaking from
+ * across the room. The search terms are u_activity and `throb`.
  *
  * MIT License, Copyright (c) beUI. Permission is hereby granted, free of
  * charge, to any person obtaining a copy of this software and associated
@@ -59,8 +63,17 @@
     float ripple = sin(angle * 3.0 + t * 2.1) * 0.55
                  + sin(angle * 5.0 - t * 1.7) * 0.30
                  + sin(angle * 2.0 + t) * 0.15;
-    p /= 0.91 + breath + u_activity * 0.025
-         + ripple * (0.004 + u_activity * 0.024);
+    /* A throb on top of the swell, squared so it belongs to loud passages
+       and leaves quiet ones alone. Without it a voice only ever inflates
+       the orb and holds it there, which reads as a bigger ball rather than
+       as something breathing. */
+    float throb = (sin(u_time * 6.0) * 0.5 + 0.5) * u_activity * u_activity;
+    /* Resting size is 0.65 of a canvas that overflows its button by the same
+       margin, so the orb looks exactly as it did at rest and has somewhere
+       to go. Everything below sums to 0.968 at full voice, and 1.0 is the
+       edge of the canvas. */
+    p /= 0.65 + breath + u_activity * 0.190 + throb * 0.055
+         + ripple * (0.003 + u_activity * 0.065);
     float r2 = dot(p, p);
     float aa = 3.0 / min(u_resolution.x, u_resolution.y);
     float alpha = 1.0 - smoothstep(1.0 - aa, 1.0, r2);
@@ -68,7 +81,7 @@
     vec3 normal = vec3(p, sqrt(max(0.0, 1.0 - r2)));
     vec3 flow = vec3(normal.xy * 1.65, normal.z * 1.4);
     flow.xy += vec2(sin(normal.y * 2.6 + t), cos(normal.x * 2.3 - t * 0.8))
-               * (0.25 + u_activity * 0.22);
+               * (0.25 + u_activity * 0.52);
     vec3 warp = vec3(noise(flow + vec3(0.0, t, t * 0.3)),
                      noise(flow + vec3(4.7, -t * 0.7, t)),
                      noise(flow + vec3(t * 0.5, 9.2, -t))) - 0.5;
@@ -200,7 +213,7 @@
       try {
         const state = read();
         if (state.animated && previous)
-          elapsed += Math.min(0.05, (now - previous) / 1e3) * state.speed * (1 + state.activity * 0.6);
+          elapsed += Math.min(0.05, (now - previous) / 1e3) * state.speed * (1 + state.activity * 1.1);
         previous = state.animated ? now : 0;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const width = Math.max(1, Math.round(size.width * dpr));

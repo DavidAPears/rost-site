@@ -118,9 +118,9 @@
   decide();
 
   function setPlaying(on) {
-    el('play-glyph').innerHTML = on
-      ? '<rect x="1" y="1" width="10" height="10"/>'
-      : '<polygon points="1,0 12,6 1,12"/>';
+    /* Ionicons, the same marks the app draws. See assets/glyphs.js. */
+    var marks = window.ROST_GLYPHS || {};
+    el('play-glyph').innerHTML = (on ? marks.pause : marks.play) || '';
 
     /* The button carries visible text now, so a bare "Play" as the
        accessible name would be a name that does not contain the label
@@ -149,6 +149,11 @@
     if (actx) actx.resume();
     audio.play().catch(function () {});
   }
+
+  /* The glyph is drawn by the same function that swaps it, so there is one
+     place that decides what the button looks like rather than an inline
+     triangle in the HTML that has to be kept in step with this. */
+  setPlaying(false);
 
   el('play').addEventListener('click', toggle);
 
