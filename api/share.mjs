@@ -109,13 +109,26 @@ ${head}
       .who span{display:block;font-size:0.8125rem;color:var(--dim)}
       .note h1{font-size:clamp(1.25rem,2.2vw,1.65rem);line-height:1.2;
                letter-spacing:-0.02em;margin:0 0 clamp(16px,2vw,24px);color:var(--text)}
-      .deck{display:flex;align-items:center;gap:clamp(12px,1.6vw,18px)}
-      .deck button{width:60px;height:60px;border-radius:50%;border:0;background:var(--lime);
-                   color:var(--ink);cursor:pointer;flex:none;display:flex;
-                   align-items:center;justify-content:center}
-      .deck button svg{width:19px;height:19px;fill:currentColor;margin-left:3px}
-      .deck button[data-playing="true"] svg{margin-left:0}
-      .deck button:hover{background:#fff}
+      .deck{display:flex;justify-content:center;margin:0 0 clamp(14px,2vw,20px)}
+      /* The orb is the button. Press it to listen, and it answers while it
+         plays, which is the whole idea: a thing you talk to rather than a
+         control you operate. */
+      .orb{position:relative;width:clamp(150px,34vw,210px);aspect-ratio:1;
+           border:0;background:none;padding:0;cursor:pointer;border-radius:50%;
+           display:flex;align-items:center;justify-content:center;
+           transition:transform 180ms cubic-bezier(.16,1,.3,1)}
+      .orb:active{transform:scale(0.96)}
+      .orb canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+      /* Until the shader has a context, the button is still a button. */
+      .orb:not([data-orb="on"])::before{content:"";position:absolute;inset:14%;
+        border-radius:50%;background:radial-gradient(circle at 34% 30%,
+          var(--lime), #2F6F66 58%, #07100E)}
+      /* White rather than ink: the surface moves, so a dark glyph is legible
+         on one frame and gone on the next. */
+      .orb svg{position:relative;z-index:1;width:26px;height:26px;fill:#fff;
+               margin-left:4px;filter:drop-shadow(0 2px 6px rgba(4,11,10,0.75))}
+      .orb[data-playing="true"] svg{opacity:0;margin-left:0}
+      .meter{display:flex;align-items:center;gap:clamp(10px,1.4vw,16px)}
       .wave{flex:1;min-width:0;height:40px;fill:var(--muted);opacity:0.55}
       .dur{color:var(--muted);font-size:0.875rem;font-variant-numeric:tabular-nums;
            flex:none;margin-left:auto}
@@ -187,9 +200,12 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
         ${title ? `<h1>${esc(title)}</h1>` : ''}
 
         <div class="deck">
-          <button type="button" id="play" aria-label="Play this voice note">
+          <button type="button" id="play" class="orb" aria-label="Play this voice note">
+            <canvas id="orbc" aria-hidden="true"></canvas>
             <svg viewBox="0 0 12 12" id="glyph" aria-hidden="true"><polygon points="1,0 12,6 1,12"/></svg>
           </button>
+        </div>
+        <div class="meter">
           ${bars(post.waveform)}
           <span class="dur" id="dur">${mmss(post.duration_ms)}</span>
         </div>
@@ -203,6 +219,7 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
       </div>
     </main>
 
+    <script src="/assets/orb.js?v=${CSS_V}"></script>
     <script>
       (function () {
         var audio = new Audio(${JSON.stringify(audioUrl)});
@@ -231,6 +248,52 @@ function playerPage(post, audioUrl, avatarUrl, canonical) {
         audio.addEventListener('timeupdate', function () {
           dur.textContent = mmss((total || audio.duration * 1000) - audio.currentTime * 1000);
         });
+
+        /* The orb reads its level from the waveform the recorder stored,
+           indexed by where playback has got to, rather than from an
+           AnalyserNode. The audio is a signed URL on another origin, and an
+           analyser on a cross-origin element reads silence unless the
+           storage host sends the right CORS header. This cannot fail, needs
+           no AudioContext, and is the same shape the recorder saw. */
+        var wave = ${JSON.stringify(
+          Array.isArray(post.waveform) ? post.waveform.map(Number) : []
+        )};
+        var peak = wave.length ? Math.max.apply(null, wave) || 1 : 1;
+        var smooth = 0;
+
+        function level() {
+          if (!wave.length || audio.paused) return 0;
+          var span = (total || audio.duration * 1000) / 1000;
+          if (!span) return 0;
+          var i = Math.min(wave.length - 1,
+                           Math.floor((audio.currentTime / span) * wave.length));
+          return Math.max(0, Math.min(1, wave[i] / peak));
+        }
+
+        var canvas = document.getElementById('orbc');
+        if (canvas && window.createOrbRenderer) {
+          try {
+            var orb = window.createOrbRenderer(canvas, function () {
+              /* Rises quickly and falls slowly, so a loud syllable shows and
+                 the gaps between words do not make it flicker. */
+              var now = level();
+              smooth += (now - smooth) * (now > smooth ? 0.35 : 0.08);
+              return {
+                activity: smooth,
+                colors: ['#2F6F66', '#E6FF4D', '#07100E'],
+                speed: 1,
+                animated: true
+              };
+            }, function () {
+              btn.removeAttribute('data-orb');
+            });
+            btn.setAttribute('data-orb', 'on');
+            audio.addEventListener('play', function () { orb.requestDraw(); });
+          } catch (e) {
+            /* No WebGL. The button keeps its painted sphere and the band
+               under it still shows the shape of the recording. */
+          }
+        }
       })();
     </script>`;
 
