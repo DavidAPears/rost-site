@@ -12,7 +12,8 @@ fail=0
 say() { printf '\n\033[1m%s\033[0m\n' "$1"; }
 
 say "JavaScript parses"
-for f in assets/*.js api/*.mjs dev-server.mjs; do
+# assets/admin/*.js too, or a subdirectory escapes the only check there is.
+for f in assets/*.js assets/*/*.js api/*.mjs dev-server.mjs; do
   node --check "$f" 2>/dev/null || { echo "  SYNTAX ERROR  $f"; fail=1; }
 done
 [ $fail -eq 0 ] && echo "  every file parses"
