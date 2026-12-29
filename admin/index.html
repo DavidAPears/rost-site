@@ -70,6 +70,7 @@
           <div class="seg" id="tabs" style="margin-top:18px">
             <button type="button" data-tab="stats" class="on">Stats</button>
             <button type="button" data-tab="reports">Reports<span class="badge" id="report-badge" hidden></span></button>
+            <button type="button" data-tab="growth">Growth</button>
           </div>
 
           <div class="notice bad" id="dash-error" role="alert"></div>
@@ -221,6 +222,73 @@
           </div>
 
           </div>
+
+          <div id="tab-growth" hidden>
+          <div class="panel">
+            <h2>Campaign links</h2>
+            <p>A link counts every time it is followed and holds nothing
+            about who followed it. Signups are the ones we could tie to an
+            account afterwards, which is a floor rather than a total: a
+            token does not survive the app store, and dark social never
+            carried one in the first place.</p>
+            <div class="notice bad" id="growth-error" role="alert"></div>
+            <div id="growth-links"></div>
+          </div>
+
+          <div class="panel">
+            <h2>New link</h2>
+            <p>The destination has to be on rost.fyi. That is enforced in the
+            database, not here, so this cannot be made to point anywhere
+            else.</p>
+            <div class="notice bad" id="new-link-error" role="alert"></div>
+            <form id="new-link-form" novalidate>
+              <div class="field">
+                <label for="link-label">What it is, for you</label>
+                <input id="link-label" type="text" maxlength="120" required
+                       placeholder="Opinion relay, hook A">
+              </div>
+              <div class="field">
+                <label for="link-pillar">Pillar</label>
+                <select id="link-pillar">
+                  <option value="discover">Discover</option>
+                  <option value="connect">Connect</option>
+                  <option value="create">Create</option>
+                  <option value="brand">Brand</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="link-destination">Where it goes</label>
+                <input id="link-destination" type="url" required
+                       value="https://rost.fyi/" placeholder="https://rost.fyi/discover">
+              </div>
+              <div class="field">
+                <label for="link-channel">Channel, if it matters</label>
+                <input id="link-channel" type="text" maxlength="40"
+                       placeholder="instagram">
+              </div>
+              <div class="field">
+                <label for="link-campaign">Campaign, if it has one</label>
+                <input id="link-campaign" type="text" maxlength="80"
+                       placeholder="you-need-to-hear-this">
+              </div>
+              <div class="field">
+                <label for="link-creator">Who is posting it</label>
+                <input id="link-creator" type="text" maxlength="80"
+                       placeholder="A name, not an account">
+              </div>
+              <div class="field">
+                <label for="link-variant">Variant, for a hook being tested</label>
+                <input id="link-variant" type="text" maxlength="40"
+                       placeholder="hook-a">
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="primary" id="new-link-btn">Make the link</button>
+              </div>
+            </form>
+            <div class="notice" id="new-link-made" hidden></div>
+          </div>
+          </div>
+
         </div>
       </div>
     </main>
@@ -279,6 +347,7 @@
     <script src="/assets/admin/core.js?v=2026-12-29a"></script>
     <script src="/assets/admin/stats.js?v=2026-12-29a"></script>
     <script src="/assets/admin/reports.js?v=2026-12-29a"></script>
+    <script src="/assets/admin/growth.js?v=2026-12-29a"></script>
     <script src="/assets/admin/boot.js?v=2026-12-29a"></script>
   </body>
 </html>
