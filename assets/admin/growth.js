@@ -46,8 +46,49 @@
       '</tbody></table></div>';
   }
 
+  /* ---------- room to grow ---------- */
+  /* capacity-model.md models this from assumptions and says plainly that
+     the assumptions are the weak part. This does the same arithmetic from
+     what is actually stored, which is the one version that cannot be wrong
+     about its own inputs.
+     
+     It belongs on the Growth tab rather than beside the other numbers
+     because it is the number that decides whether to recruit more people
+     this week. Succeeding into an outage is a real way to lose a pilot. */
+  function roomToGrow(c) {
+    if (!c || !c.accounts) {
+      return '<p>No accounts yet, so there is nothing to divide by.</p>';
+    }
+
+    var perAccount = c.audio_bytes / c.accounts;
+    var audioLeft = A.FREE_TIER.audioBytes - c.audio_bytes;
+    var dbLeft = A.FREE_TIER.databaseBytes - c.database_bytes;
+
+    /* Audio is the one that binds in every scenario the model ran except
+       the extreme one, so it is the headline. The database is shown beside
+       it so that the day it stops being true is visible rather than
+       assumed. */
+    var fits = perAccount > 0 ? Math.max(Math.floor(audioLeft / perAccount), 0) : null;
+
+    return '<p><strong>' + c.accounts + '</strong> accounts, using ' +
+      esc(A.bytes(c.audio_bytes)) + ' of audio. That is about ' +
+      esc(A.bytes(perAccount)) + ' each.</p>' +
+      (fits === null
+        ? '<p>Nobody has recorded anything yet, so there is no rate to project from.</p>'
+        : '<p>What is left fits roughly <strong>' + fits +
+          '</strong> more accounts before audio storage blocks.</p>') +
+      '<p class="util">Database has ' + esc(A.bytes(Math.max(dbLeft, 0))) +
+      ' free of ' + esc(A.bytes(A.FREE_TIER.databaseBytes)) +
+      '. Measured, not modelled: every number here is what is actually stored.</p>';
+  }
+
   async function load() {
     say(el('growth-error'), '');
+
+    var counts = await db.rpc('get_platform_counts');
+    el('growth-room').innerHTML = counts.error
+      ? '<p>Could not read the counts.</p>'
+      : roomToGrow((counts.data || [])[0]);
 
     var out = await db.rpc('get_growth_links');
 

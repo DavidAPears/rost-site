@@ -67,6 +67,12 @@ window.ADMIN = (function () {
     return Math.round(mins / 1440) + 'd ago';
   }
 
+  /* Supabase Free, the two quotas this product actually pushes against.
+     Here rather than in a tab, because the moment two tabs each keep their
+     own copy one of them is wrong and nothing says which. Mirrors
+     FREE_TIER in the app's src/lib/capacity.ts. */
+  var FREE_TIER = { audioBytes: 1073741824, databaseBytes: 524288000 };
+
   /* ---------- the tab registry ---------- */
   /* A tab is a key, a load function, and optionally something to forget
      when somebody signs out. The key matches the markup: data-tab="stats"
@@ -105,7 +111,7 @@ window.ADMIN = (function () {
 
   return {
     db: db, el: el, show: show, say: say, esc: esc, when: when,
-    ic: ic, bytes: bytes,
+    ic: ic, bytes: bytes, FREE_TIER: FREE_TIER,
     register: register, reload: reload, loadAll: loadAll, signOutAll: signOutAll,
   };
 })();

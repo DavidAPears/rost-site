@@ -171,7 +171,7 @@
     /* A vinyl record filling up, and a database filling up. Both are
        quotas, and a quota is a thing with a bottom and a top rather
        than a bar sitting on a line. */
-    var AUDIO_MAX = 1073741824, DB_MAX = 524288000;
+    var AUDIO_MAX = A.FREE_TIER.audioBytes, DB_MAX = A.FREE_TIER.databaseBytes;
     el('capacity').innerHTML =
       vinyl(c.audio_bytes, AUDIO_MAX) + drum(c.database_bytes, DB_MAX);
   }
