@@ -8,6 +8,10 @@
     {
       "source": "/j/:code",
       "destination": "/api/join?code=:code"
+    },
+    {
+      "source": "/l/:token",
+      "destination": "/api/link?token=:token"
     }
   ],
   "functions": {
