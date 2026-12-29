@@ -71,6 +71,22 @@ async function resolve(token) {
 /* status().send() rather than statusCode and end(), because that is the
    contract dev-server.mjs shims and the one every other function here
    already uses. */
+/* The token rides on to the destination.
+ *
+ * Without this the redirect is a dead end for attribution: the open is
+ * counted and nothing ever connects it to an account. The app reads ?l= off
+ * the link that opened it, keeps it, and hands it over once somebody has
+ * signed in. See src/lib/growth/attribution.ts in the app repository.
+ *
+ * Only where the app is already installed. Nothing carries a parameter
+ * across the app store, which is why signup attribution is reported as a
+ * floor rather than a total.
+ */
+function withToken(destination, token) {
+  if (/[?&]l=/.test(destination)) return destination;
+  return destination + (destination.includes('?') ? '&' : '?') + 'l=' + token;
+}
+
 function go(res, to) {
   res.setHeader('Location', to);
   res.setHeader('Cache-Control', 'no-store');
@@ -91,5 +107,5 @@ export default async function handler(req, res) {
     return go(res, HOME);
   }
 
-  return go(res, destination);
+  return go(res, withToken(destination, token));
 }
