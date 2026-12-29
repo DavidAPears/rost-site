@@ -61,6 +61,18 @@ createServer(async (req, res) => {
     return;
   }
 
+  /* A campaign link. Resolves in the database and redirects. */
+  const campaign = /^\/l\/([^/]+)\/?$/.exec(path);
+  if (campaign) {
+    const link = (await import('./api/link.mjs?t=' + Date.now())).default;
+    await link({ method: req.method, query: { token: campaign[1] } }, {
+      setHeader(k, v) { res.setHeader(k, v); return this; },
+      status(code) { res.statusCode = code; return this; },
+      send(body) { res.end(body); return this; },
+    });
+    return;
+  }
+
   /* The rewrites in vercel.json. */
   const shared = /^\/r\/([^/]+)\/?$/.exec(path);
   if (shared) {
