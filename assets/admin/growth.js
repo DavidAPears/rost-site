@@ -46,6 +46,67 @@
       '</tbody></table></div>';
   }
 
+  /* ---------- the age gate ---------- */
+  /* Connect is shut behind an age check, and the question this answers is
+     whether that check is the wall. Attempts and people side by side: one
+     person trying four times and four people trying once are the same
+     attempt count and a completely different problem. */
+  function pct(part, whole) {
+    if (!whole) return null;
+    return Math.round((part / whole) * 100);
+  }
+
+  function ageGate(f) {
+    if (!f || !f.started) {
+      return '<p>Nobody has opened the age check yet. Once they have, this ' +
+        'says how many got through, how many were refused, and how many ' +
+        'closed the camera and walked away.</p>';
+    }
+
+    var through = pct(f.passed, f.started);
+    var gone = pct(f.abandoned, f.started);
+
+    var rows = [
+      ['Opened', f.started, f.started_7d + ' in the last week'],
+      ['Passed', f.passed, through === null ? '' : through + '% of attempts'],
+      ['Refused', f.refused, 'permanent, they cannot retry'],
+      ['Inconclusive', f.inconclusive, 'gate stays shut, can try again'],
+      ['Walked away', f.abandoned, gone === null ? '' : gone + '% of attempts'],
+    ];
+
+    var table = '<div class="tablewrap"><table><thead><tr>' +
+      '<th>Attempts</th><th></th><th></th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td>' + esc(r[0]) + '</td><td><strong>' + r[1] +
+          '</strong></td><td><span class="util">' + esc(r[2]) + '</span></td></tr>';
+      }).join('') +
+      '</tbody></table></div>';
+
+    var people = '<p><strong>' + f.people_started + '</strong> people have tried it. ' +
+      '<strong>' + f.people_passed + '</strong> are through. ' +
+      '<strong>' + f.people_blocked + '</strong> are permanently blocked.</p>';
+
+    /* The read, not just the numbers. A dashboard that makes somebody do
+       the arithmetic before they can act on it gets looked at once. */
+    var verdict;
+    if (f.people_blocked > 0) {
+      verdict = '<p class="util">' + f.people_blocked + ' blocked ' +
+        (f.people_blocked === 1 ? 'account cannot' : 'accounts cannot') +
+        ' come back. A refusal outlives every later attempt, so if any of ' +
+        'those are adults the gate has cost you them for good.</p>';
+    } else if (gone !== null && gone >= 40) {
+      verdict = '<p class="util">Most people who open it do not finish. ' +
+        'That is a camera problem or a trust problem, not an age problem.</p>';
+    } else if (through !== null && through >= 70) {
+      verdict = '<p class="util">The gate is letting people through. Not ' +
+        'the blocker.</p>';
+    } else {
+      verdict = '<p class="util">Too few attempts to read anything into yet.</p>';
+    }
+
+    return table + people + verdict;
+  }
+
   /* ---------- room to grow ---------- */
   /* capacity-model.md models this from assumptions and says plainly that
      the assumptions are the weak part. This does the same arithmetic from
@@ -84,6 +145,11 @@
 
   async function load() {
     say(el('growth-error'), '');
+
+    var gate = await db.rpc('get_age_check_funnel');
+    el('age-gate').innerHTML = gate.error
+      ? '<p>Could not read the age check funnel: ' + esc(gate.error.message) + '</p>'
+      : ageGate((gate.data || [])[0]);
 
     var counts = await db.rpc('get_platform_counts');
     el('growth-room').innerHTML = counts.error
