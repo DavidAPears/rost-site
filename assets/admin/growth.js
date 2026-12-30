@@ -56,7 +56,53 @@
     return Math.round((part / whole) * 100);
   }
 
-  function ageGate(f) {
+  /* Which challenge people chose, worked back from the step their session
+     stopped at. go.cam's statistics page knows this and has no API behind
+     it, so it is reconstructed here: every step above 1 in their reference
+     table belongs to exactly one challenge, because a person is only ever
+     at a step belonging to the challenge they picked.
+
+     Bars rather than another table. The one above answers "how many", and
+     this answers "which one is widest", which is a shape rather than a
+     column of digits. */
+  var CHALLENGE = {
+    none: 'Chose nothing',
+    selfie: 'Selfie',
+    scan_id: 'Scanned ID',
+    credit_card: 'Credit card',
+    passkey: 'Passkey',
+    email: 'Email',
+    nfc_id: 'NFC ID',
+    unknown: 'A step we do not know',
+  };
+
+  function challenges(rows) {
+    if (!rows || !rows.length) return '';
+
+    var top = Math.max.apply(null, rows.map(function (r) { return r.selected; }).concat([1]));
+
+    return '<p class="util">Which one they chose</p><div class="chal">' +
+      rows.map(function (r) {
+        /* The pass bar is measured against the same ceiling as the choice
+           bar, not against its own row. Scaled per row, one person passing
+           out of one would draw the same full width as forty out of forty. */
+        var chose = (r.selected / top) * 100;
+        var won = (r.succeeded / top) * 100;
+        return '<div class="chal-row">' +
+          '<span class="chal-name">' + esc(CHALLENGE[r.challenge] || r.challenge) + '</span>' +
+          '<span class="chal-track">' +
+            '<span class="chal-fill" style="width:' + Math.max(1.5, chose).toFixed(1) + '%"></span>' +
+            (r.succeeded ? '<span class="chal-won" style="width:' + won.toFixed(1) + '%"></span>' : '') +
+          '</span>' +
+          '<span class="chal-num">' + r.selected +
+            '<small>' + (r.succeeded ? r.succeeded + ' passed' : 'none passed') + '</small>' +
+          '</span>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+  }
+
+  function ageGate(f, chosen) {
     if (!f || !f.started) {
       return '<p>Nobody has opened the age check yet. Once they have, this ' +
         'says how many got through, how many were refused, and how many ' +
@@ -104,7 +150,15 @@
       verdict = '<p class="util">Too few attempts to read anything into yet.</p>';
     }
 
-    return table + people + verdict;
+    /* How long the ones that answered took. Only over checks that
+       answered: an average that counted the people who never came back
+       would be measuring patience, not the check. */
+    var time = f.answered && f.avg_seconds
+      ? '<p class="util">Answers took ' + f.avg_seconds + 's on average, '
+        + f.max_seconds + 's at the worst.</p>'
+      : '';
+
+    return table + challenges(chosen) + people + verdict + time;
   }
 
   /* ---------- room to grow ---------- */
@@ -146,10 +200,17 @@
   async function load() {
     say(el('growth-error'), '');
 
-    var gate = await db.rpc('get_age_check_funnel');
+    /* Two questions, two functions, asked together. The challenges one
+       is allowed to be missing: it arrives with a migration and the panel
+       is worth reading without it. */
+    var both = await Promise.all([
+      db.rpc('get_age_check_funnel'),
+      db.rpc('get_age_check_challenges'),
+    ]);
+    var gate = both[0];
     el('age-gate').innerHTML = gate.error
       ? '<p>Could not read the age check funnel: ' + esc(gate.error.message) + '</p>'
-      : ageGate((gate.data || [])[0]);
+      : ageGate((gate.data || [])[0], both[1].error ? null : both[1].data);
 
     var counts = await db.rpc('get_platform_counts');
     el('growth-room').innerHTML = counts.error

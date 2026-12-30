@@ -324,115 +324,6 @@
     }
   }
 
-  /* ---------- the age check ---------- */
-  /* The same trapezoids as the shares funnel, because it is the same
-     question asked of a different door. Three steps only: a person who
-     was refused and a person who gave up are both lost, but they are
-     lost for opposite reasons and get said in words underneath rather
-     than drawn as a fourth bar that narrows for two causes at once. */
-  function drawAgeCheck(f) {
-    var begun = f.started || 0;
-
-    /* Nothing has happened, so draw nothing. Every step floors at 3% so a
-       collapse is still visible, which at zero means three slivers stacked
-       in the middle of an empty panel: a shape that means nothing, drawn
-       as though it meant something. A sentence is the honest version. */
-    if (!begun) {
-      el('agecheck').innerHTML = '';
-      el('agecheck-note').classList.add('alone');
-      say(el('agecheck-note'),
-          'Nobody has reached the age check yet. This fills from the moment '
-          + 'somebody is sent to go.cam.');
-      return;
-    }
-
-    var rows = [
-      ['Begun', begun, f.started_7d ? f.started_7d + ' this week' : ''],
-      ['Answered', f.answered, ''],
-      ['Passed', f.passed, f.passed_7d ? f.passed_7d + ' this week' : ''],
-    ];
-    var top = Math.max(begun, 1);
-    function w(n) { return Math.max(3, ((n || 0) / top) * 100); }
-
-    el('agecheck').innerHTML = rows.map(function (r, i) {
-      var next = rows[i + 1];
-      var a = w(r[1]), b = next ? w(next[1]) : w(r[1]) * 0.94;
-      var t = i / (rows.length - 1);
-      return '<div class="fstep">' +
-        '<span class="flabel">' + esc(r[0]) + '</span>' +
-        '<span class="fbody"><span class="shape" style="' +
-          '--a:' + a.toFixed(1) + '%;--b:' + b.toFixed(1) + '%;' +
-          '--from:' + mix(t) + ';--to:' + mix(t + 1 / (rows.length - 1)) + '"></span></span>' +
-        '<span class="fval">' + (r[1] || 0) +
-          '<small>' + against(r[1], i) + (r[2] ? ' &middot; ' + r[2] : '') +
-          '</small></span>' +
-      '</div>';
-    }).join('');
-
-    /* Why the ones that did not pass did not pass. Refused and abandoned
-       are the two numbers worth acting on and they call for opposite
-       actions, so neither is allowed to hide inside the other. */
-    var lost = [];
-    if (f.refused) lost.push(said(f.refused, 'refused'));
-    if (f.inconclusive) lost.push(said(f.inconclusive, 'came back undecided'));
-    if (f.abandoned) lost.push(said(f.abandoned, 'walked away without an answer'));
-
-    /* Built as sentences and joined, not concatenated: when nothing has
-       answered yet there is no timing sentence, and a string built by
-       addition ends in a space nobody can see and everybody can select. */
-    el('agecheck-note').classList.remove('alone');
-
-    var said = [lost.length ? lost.join(', ') + '.' : 'Nobody lost yet.'];
-    if (f.answered && f.avg_seconds) {
-      said.push('The ones that answered took ' + f.avg_seconds + 's on average, '
-                + f.max_seconds + 's at the worst.');
-    }
-
-    say(el('agecheck-note'), said.join(' '));
-
-    function said(n, what) { return n + (n === 1 ? ' person ' : ' people ') + what; }
-    function against(n, i) {
-      return i === 0 ? 'sent to go.cam'
-                     : Math.round(((n || 0) / begun) * 100) + '% of begun';
-    }
-  }
-
-  /* Which challenge people chose, and how many of each got through.
-     go.cam's own table, from our side of it. */
-  var CHALLENGE = {
-    none: 'Chose nothing',
-    selfie: 'Selfie',
-    scan_id: 'Scanned ID',
-    credit_card: 'Credit card',
-    passkey: 'Passkey',
-    email: 'Email',
-    nfc_id: 'NFC ID',
-    unknown: 'A step we do not know',
-  };
-
-  function drawChallenges(rows) {
-    if (!rows || !rows.length) { el('agecheck-challenges').innerHTML = ''; return; }
-    var top = Math.max.apply(null, rows.map(function (r) { return r.selected; }).concat([1]));
-
-    el('agecheck-challenges').innerHTML = rows.map(function (r) {
-      var chose = (r.selected / top) * 100;
-      /* The pass bar is measured against the same ceiling as the choice
-         bar, not against its own row. Scaled per row, one person passing
-         out of one would draw the same full width as forty out of forty. */
-      var won = (r.succeeded / top) * 100;
-      return '<div class="chal-row">' +
-        '<span class="chal-name">' + esc(CHALLENGE[r.challenge] || r.challenge) + '</span>' +
-        '<span class="chal-track">' +
-          '<span class="chal-fill" style="width:' + Math.max(1.5, chose).toFixed(1) + '%"></span>' +
-          (r.succeeded ? '<span class="chal-won" style="width:' + won.toFixed(1) + '%"></span>' : '') +
-        '</span>' +
-        '<span class="chal-num">' + r.selected +
-          '<small>' + (r.succeeded ? r.succeeded + ' passed' : 'none passed') + '</small>' +
-        '</span>' +
-      '</div>';
-    }).join('');
-  }
-
   /* Lime at the mouth to mint at the spout, the same two colours the
      waveform uses for played audio. */
   function mix(t) {
@@ -500,15 +391,11 @@
          and nothing else, and the card falls back to the single number
          it has always had. */
       db.rpc('get_daily_active', { p_days: 30 }),
-      /* Same tolerance as the line above, same reason: they arrive with a
-         migration, and the page has to work on the days between. */
-      db.rpc('get_age_check_funnel'),
-      db.rpc('get_age_check_challenges'),
     ]);
     /* The activity series is allowed to be missing: it ships with a
        migration, and the dashboard should not shout about the gap
        between deploying this page and applying that. */
-    var bad = out.filter(function (r, i) { return r.error && i !== 6 && i !== 7 && i !== 8; });
+    var bad = out.filter(function (r, i) { return r.error && i !== 6; });
     if (bad.length) {
       say(el('dash-error'), 'Could not read some of the numbers: ' + bad[0].error.message);
     }
@@ -537,17 +424,6 @@
     drawRevenue();
     if (out[0].data) drawJourney(out[0].data);
     if (share) drawShares(share);
-    var age = out[7] && !out[7].error ? (out[7].data || [])[0] : null;
-    /* An empty panel under a heading reads as broken rather than as
-       empty, so the absence gets a sentence of its own. */
-    if (age) drawAgeCheck(age);
-    drawChallenges(out[8] && !out[8].error ? out[8].data : null);
-    if (!age) {
-      el('agecheck').innerHTML = '';
-      el('agecheck-note').classList.add('alone');
-      say(el('agecheck-note'), 'Not counting yet. The migration that counts '
-          + 'age checks has not been applied.');
-    }
     if (out[3].data) drawCohorts(out[3].data);
     if (out[2].data) drawLengths(out[2].data);
   }
