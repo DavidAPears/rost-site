@@ -42,25 +42,29 @@ sys.exit(1 if bad else 0)
 PY
 
 say "Every page answers"
-node dev-server.mjs >/tmp/preflight.log 2>&1 &
+# A free port the kernel picks, not 8000. Port 8000 is another project's
+# backend on this machine, and when it is up every check below hit that
+# server instead and reported thirteen pages missing that were all fine.
+port=$(node -e "const s=require('net').createServer();s.listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")
+PORT=$port node dev-server.mjs >/tmp/preflight.log 2>&1 &
 pid=$!
 sleep 2
 for u in / /discover/ /connect/ /create/ /about/ /delete/ /privacy/ /terms/ \
          /child-safety/ /community-guidelines/ /admin/ /robots.txt /sitemap.xml; do
-  code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8000$u")
+  code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$port$u")
   [ "$code" = "200" ] || { printf '  %-34s %s\n' "$u" "$code"; fail=1; }
 done
 for c in ABCD2345 abcd2345; do
-  code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8000/j/$c")
+  code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$port/j/$c")
   [ "$code" = "200" ] || { echo "  /j/$c returned $code, expected 200"; fail=1; }
 done
 # I, O and 0 are not in the code alphabet, and a short code is not a code
 for c in ABCD234 ABCDI234 ABCDO234 ABCD0123; do
-  code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8000/j/$c")
+  code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$port/j/$c")
   [ "$code" = "404" ] || { echo "  /j/$c returned $code, expected 404"; fail=1; }
 done
 echo "  room invites accept real codes and refuse the rest"
-code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8000/definitely-not-a-page")
+code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$port/definitely-not-a-page")
 [ "$code" = "404" ] || { echo "  unknown path returned $code, expected 404"; fail=1; }
 echo "  13 pages and a 404"
 kill $pid 2>/dev/null
