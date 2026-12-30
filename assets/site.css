@@ -406,9 +406,55 @@ button:disabled{opacity:0.38;cursor:not-allowed}
 .act-form label{display:block;color:var(--dim);font-size:var(--util);font-weight:700;
                 letter-spacing:0.16em;text-transform:uppercase;margin-bottom:7px}
 .act-form .count{color:var(--dim);font-size:0.8125rem;margin-top:7px}
-/* The chevron is ours, because the native one comes with the native
-   control attached to it. Drawn in --dim, and the right padding leaves it
-   room so a long option does not run underneath it. */
+/* ---------- the dropdown we draw ourselves ---------- */
+/* `appearance:none` styles the box a <select> sits in and not the list it
+   opens. That list is the operating system's: on macOS an AppKit menu,
+   which follows the system appearance and ignores the page, so a
+   light-mode Mac opened a grey sheet over this black panel however much
+   CSS was pointed at it. color-scheme fixes that on Windows and Linux and
+   does nothing there.
+
+   So assets/admin/select.js draws the list, and the <select> stays
+   underneath holding the value. These rules dress the button and the
+   list; the native control keeps the first rule above so that it still
+   looks right in the moment before the script runs, and if the script
+   never runs at all. */
+.pick{position:relative;width:100%}
+.pick-native{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+.pick-button{
+  appearance:none;width:100%;text-align:left;cursor:pointer;
+  background:var(--ground);border:1px solid var(--edge);border-radius:6px;
+  color:var(--text);font:inherit;font-size:1rem;padding:14px 40px 14px 15px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2378837F' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 15px center;background-size:12px 8px;
+}
+.pick-button:hover{border-color:var(--muted)}
+.pick-button:focus-visible,.pick.open .pick-button{outline:none;border-color:var(--lime)}
+/* The arrow turns over, so the control says which way it is going. */
+.pick.open .pick-button{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23E6FF4D' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 6.5 6 1.5 11 6.5'/%3E%3C/svg%3E")}
+
+.pick-list{
+  position:absolute;z-index:20;top:calc(100% + 6px);left:0;right:0;
+  background:var(--ink);border:1px solid var(--edge);border-radius:10px;
+  padding:6px;max-height:min(320px,50vh);overflow:auto;
+  box-shadow:0 18px 40px rgba(0,0,0,0.6);
+}
+.pick-option{
+  padding:11px 13px;border-radius:6px;color:var(--muted);
+  font-size:0.9375rem;cursor:pointer;line-height:1.35;
+}
+.pick-option:hover,.pick-option.active{background:rgba(247,247,241,0.06);color:var(--text)}
+.pick-option.on{color:var(--lime)}
+.pick-option.on::after{content:"";float:right;width:7px;height:12px;margin:2px 2px 0 10px;
+  border:solid var(--lime);border-width:0 2px 2px 0;transform:rotate(45deg)}
+
+/* The reports forms run tighter than the growth ones. */
+.act-form .pick-button{font-size:0.9375rem;padding:11px 34px 11px 12px;
+                       background-color:var(--surface);background-position:right 12px center}
+
+/* Still a native control until the script runs, so it should not look
+   broken in the meantime. */
 .field select,.act-form select{
   appearance:none;-webkit-appearance:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2378837F' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
