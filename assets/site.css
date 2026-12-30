@@ -662,6 +662,10 @@ button:disabled{opacity:0.38;cursor:not-allowed}
    causes at once. */
 .agenote{margin-top:18px;padding-top:15px;border-top:1px solid var(--edge);
          color:var(--muted);font-size:0.9375rem;line-height:1.5}
+/* The rule separates the sentence from the funnel. With no funnel drawn
+   there is nothing on the other side of it, and a line with nothing above
+   it reads as a divider rather than as a join. */
+.agenote.alone{margin-top:6px;padding-top:0;border-top:0}
 
 /* Which challenge people chose, the same two columns go.cam shows. Bars
    rather than a table: the question is which one is widest, and a column

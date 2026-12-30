@@ -83,7 +83,7 @@ function timeAgo(iso) {
   return Math.floor(elapsed / YEAR) + 'y ago';
 }
 
-const CSS_V = '2026-12-30c';
+const CSS_V = '2026-12-30d';
 
 function shell(head, body, status) {
   return `<!doctype html>

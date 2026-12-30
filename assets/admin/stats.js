@@ -332,6 +332,20 @@
      than drawn as a fourth bar that narrows for two causes at once. */
   function drawAgeCheck(f) {
     var begun = f.started || 0;
+
+    /* Nothing has happened, so draw nothing. Every step floors at 3% so a
+       collapse is still visible, which at zero means three slivers stacked
+       in the middle of an empty panel: a shape that means nothing, drawn
+       as though it meant something. A sentence is the honest version. */
+    if (!begun) {
+      el('agecheck').innerHTML = '';
+      el('agecheck-note').classList.add('alone');
+      say(el('agecheck-note'),
+          'Nobody has reached the age check yet. This fills from the moment '
+          + 'somebody is sent to go.cam.');
+      return;
+    }
+
     var rows = [
       ['Begun', begun, f.started_7d ? f.started_7d + ' this week' : ''],
       ['Answered', f.answered, ''],
@@ -363,20 +377,23 @@
     if (f.inconclusive) lost.push(said(f.inconclusive, 'came back undecided'));
     if (f.abandoned) lost.push(said(f.abandoned, 'walked away without an answer'));
 
-    var time = f.answered && f.avg_seconds
-      ? 'The ones that answered took ' + f.avg_seconds + 's on average, '
-        + f.max_seconds + 's at the worst.'
-      : '';
+    /* Built as sentences and joined, not concatenated: when nothing has
+       answered yet there is no timing sentence, and a string built by
+       addition ends in a space nobody can see and everybody can select. */
+    el('agecheck-note').classList.remove('alone');
 
-    el('agecheck-note').innerHTML = begun
-      ? esc((lost.length ? lost.join(', ') + '. ' : 'Nobody lost yet. ') + time)
-      : 'Nobody has reached the age check yet.';
+    var said = [lost.length ? lost.join(', ') + '.' : 'Nobody lost yet.'];
+    if (f.answered && f.avg_seconds) {
+      said.push('The ones that answered took ' + f.avg_seconds + 's on average, '
+                + f.max_seconds + 's at the worst.');
+    }
+
+    say(el('agecheck-note'), said.join(' '));
 
     function said(n, what) { return n + (n === 1 ? ' person ' : ' people ') + what; }
     function against(n, i) {
-      if (i === 0) return 'sent to go.cam';
-      if (!begun) return 'none yet';
-      return Math.round(((n || 0) / begun) * 100) + '% of begun';
+      return i === 0 ? 'sent to go.cam'
+                     : Math.round(((n || 0) / begun) * 100) + '% of begun';
     }
   }
 
@@ -527,6 +544,7 @@
     drawChallenges(out[8] && !out[8].error ? out[8].data : null);
     if (!age) {
       el('agecheck').innerHTML = '';
+      el('agecheck-note').classList.add('alone');
       say(el('agecheck-note'), 'Not counting yet. The migration that counts '
           + 'age checks has not been applied.');
     }
