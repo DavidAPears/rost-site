@@ -6,6 +6,13 @@
    so the two cannot drift. */
 
 :root{
+  /* Every native control the browser draws for us, and there are more of
+     them than it looks: the list a <select> opens, scrollbars, the focus
+     ring, autofill, date pickers. Without this the browser assumes a light
+     page and draws all of them in light grey on top of ours. It was why
+     the pillar dropdown opened as a white sheet over a black page. */
+  color-scheme:dark;
+
   --ground:#040B0A;
   --surface:#0A1311;
   --edge:#1B2724;
@@ -244,13 +251,27 @@ footer{padding:clamp(44px,5vw,76px) var(--pad) clamp(26px,3vw,38px);border-top:1
 .field{display:flex;flex-direction:column;gap:7px;margin:0 0 14px}
 .field label{color:var(--dim);font-size:var(--util);font-weight:700;
              letter-spacing:0.16em;text-transform:uppercase}
-.field input{
+
+/* Every control, not just <input>.
+   This said `.field input` and the admin page grew a <select> that nothing
+   styled: white, Arial, thirteen pixels and nineteen tall, in a row of dark
+   Inter boxes. The rule was never wrong about inputs, it was just a list of
+   one, and the next control added would have had the same afternoon.
+
+   `.act-form` carried a near-identical rule covering select and textarea
+   and not input, so the two form systems each styled what the other
+   missed. One list now, and each keeps its own size. */
+.field input,.field select,.field textarea{
   background:var(--ground);border:1px solid var(--edge);border-radius:6px;
   color:var(--text);font:inherit;font-size:1rem;padding:14px 15px;width:100%;
 }
-.field input::placeholder{color:var(--dim)}
-.field input:focus{outline:none;border-color:var(--lime)}
+.field textarea{min-height:96px;resize:vertical;line-height:1.5}
+.field input::placeholder,.field textarea::placeholder{color:var(--dim)}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--lime);
+}
 .field input[data-ok="false"]{border-color:var(--danger)}
+
 
 .btn-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:4px}
 button.primary,button.danger,button.quiet{
@@ -365,8 +386,18 @@ button:disabled{opacity:0.38;cursor:not-allowed}
 .report .acts button.danger:hover{background:var(--danger);color:#1A0B08}
 
 .act-form{margin:14px 0 0;padding-top:14px;border-top:1px solid var(--edge)}
-.act-form select,.act-form textarea,.act-form input[type=date]{
-  background:var(--surface);border:1px solid var(--edge);border-radius:6px;
+/* background-color, not the `background` shorthand. The shorthand resets
+   background-image, which is where the select's chevron lives, so this
+   rule silently removed the arrow from a control it had already told the
+   browser not to draw one for.
+
+   And `input`, not `input[type=date]`. The narrow version meant a plain
+   text field dropped into one of these forms came out as Arial on grey
+   with two pixels of padding, which is the same way the pillar dropdown
+   got here. The password fields in the passphrase form escape it only
+   because they happen to sit inside a .field as well. */
+.act-form select,.act-form textarea,.act-form input{
+  background-color:var(--surface);border:1px solid var(--edge);border-radius:6px;
   color:var(--text);font:inherit;font-size:0.9375rem;padding:11px 12px;width:100%;
 }
 .act-form textarea{min-height:84px;resize:vertical;line-height:1.5}
@@ -375,6 +406,17 @@ button:disabled{opacity:0.38;cursor:not-allowed}
 .act-form label{display:block;color:var(--dim);font-size:var(--util);font-weight:700;
                 letter-spacing:0.16em;text-transform:uppercase;margin-bottom:7px}
 .act-form .count{color:var(--dim);font-size:0.8125rem;margin-top:7px}
+/* The chevron is ours, because the native one comes with the native
+   control attached to it. Drawn in --dim, and the right padding leaves it
+   room so a long option does not run underneath it. */
+.field select,.act-form select{
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2378837F' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 15px center;
+  background-size:12px 8px;padding-right:40px;cursor:pointer;
+}
+.act-form select{background-position:right 12px center;padding-right:34px}
+
 .empty{color:var(--dim);margin:0}
 @media (max-width:620px){
   .act-form .row{grid-template-columns:1fr}

@@ -6,7 +6,10 @@
  * same two rules vercel.json describes, in about thirty lines, so the share
  * page can be opened locally without the Vercel CLI or an account.
  *
- *   node dev-server.mjs            then http://localhost:8000
+ *   node dev-server.mjs            then http://localhost:8123
+ *
+ * 8123 rather than 8000, because 8000 on this machine belongs to another
+ * project and starting this there silently served that one instead.
  *
  * Development only. Nothing imports it and it is not part of the deploy.
  */
@@ -15,7 +18,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
 const ROOT = new URL('.', import.meta.url).pathname;
-const PORT = Number(process.env.PORT) || 8000;
+const PORT = Number(process.env.PORT) || 8123;
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
