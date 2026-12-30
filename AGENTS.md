@@ -164,6 +164,19 @@ its own key, so the upload key EAS holds is not what reaches the phone. Use
 the wrong one and verification simply never happens, with no error reported
 anywhere.
 
+**`/age-check-done` is not ours to build, and must not be.** The path turns
+up in the app's own spec and returns 404 here, which looks like a gap and is
+not one. go.cam now returns somebody to `rost://age-check-done`, a custom
+scheme the app handles itself. An https link back would put the App Links
+dependency straight back: Android can only hand an https redirect to the app
+once `assetlinks.json` is verified, and that file is blocked on cost. The
+custom scheme sidesteps it. Repointing it at a page that does exist, such as
+`/connect`, would work as a web page and would hand the user back to the
+browser, which is the thing that change removed.
+
+It was a real 404 once. Somebody finished a check and landed on it. The app
+agent fixed it from their side on 30 December 2026.
+
 ## Local
 
 ```bash
