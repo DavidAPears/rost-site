@@ -662,6 +662,24 @@ button:disabled{opacity:0.38;cursor:not-allowed}
    causes at once. */
 .agenote{margin-top:18px;padding-top:15px;border-top:1px solid var(--edge);
          color:var(--muted);font-size:0.9375rem;line-height:1.5}
+
+/* Which challenge people chose, the same two columns go.cam shows. Bars
+   rather than a table: the question is which one is widest, and a column
+   of digits makes that something to work out rather than something to
+   see. */
+.chal{margin-top:22px;display:grid;gap:9px}
+.chal-row{display:grid;grid-template-columns:minmax(78px,108px) minmax(0,1fr) minmax(74px,96px);
+          column-gap:12px;align-items:center}
+.chal-name{color:var(--muted);font-size:0.875rem}
+.chal-track{height:22px;background:rgba(247,247,241,0.035);border-radius:3px;position:relative}
+/* Chose, and of those how many passed. Nested rather than side by side,
+   so the pass is visibly a part of the choice and not a second number
+   that happens to be smaller. */
+.chal-fill{position:absolute;inset:0 auto 0 0;background:var(--aqua);opacity:0.42;border-radius:3px}
+.chal-won{position:absolute;inset:0 auto 0 0;background:var(--lime);border-radius:3px}
+.chal-num{text-align:right;color:var(--text);font-size:0.875rem;font-weight:600;
+          font-variant-numeric:tabular-nums}
+.chal-num small{display:block;color:var(--dim);font-size:0.75rem;font-weight:400}
 @media (max-width:620px){
   .funnelshape{grid-template-columns:minmax(58px,80px) minmax(0,1fr) minmax(68px,88px);
                column-gap:9px}

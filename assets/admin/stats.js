@@ -380,6 +380,42 @@
     }
   }
 
+  /* Which challenge people chose, and how many of each got through.
+     go.cam's own table, from our side of it. */
+  var CHALLENGE = {
+    none: 'Chose nothing',
+    selfie: 'Selfie',
+    scan_id: 'Scanned ID',
+    credit_card: 'Credit card',
+    passkey: 'Passkey',
+    email: 'Email',
+    nfc_id: 'NFC ID',
+    unknown: 'A step we do not know',
+  };
+
+  function drawChallenges(rows) {
+    if (!rows || !rows.length) { el('agecheck-challenges').innerHTML = ''; return; }
+    var top = Math.max.apply(null, rows.map(function (r) { return r.selected; }).concat([1]));
+
+    el('agecheck-challenges').innerHTML = rows.map(function (r) {
+      var chose = (r.selected / top) * 100;
+      /* The pass bar is measured against the same ceiling as the choice
+         bar, not against its own row. Scaled per row, one person passing
+         out of one would draw the same full width as forty out of forty. */
+      var won = (r.succeeded / top) * 100;
+      return '<div class="chal-row">' +
+        '<span class="chal-name">' + esc(CHALLENGE[r.challenge] || r.challenge) + '</span>' +
+        '<span class="chal-track">' +
+          '<span class="chal-fill" style="width:' + Math.max(1.5, chose).toFixed(1) + '%"></span>' +
+          (r.succeeded ? '<span class="chal-won" style="width:' + won.toFixed(1) + '%"></span>' : '') +
+        '</span>' +
+        '<span class="chal-num">' + r.selected +
+          '<small>' + (r.succeeded ? r.succeeded + ' passed' : 'none passed') + '</small>' +
+        '</span>' +
+      '</div>';
+    }).join('');
+  }
+
   /* Lime at the mouth to mint at the spout, the same two colours the
      waveform uses for played audio. */
   function mix(t) {
@@ -447,14 +483,15 @@
          and nothing else, and the card falls back to the single number
          it has always had. */
       db.rpc('get_daily_active', { p_days: 30 }),
-      /* Same tolerance as the line above, same reason: it arrives with a
+      /* Same tolerance as the line above, same reason: they arrive with a
          migration, and the page has to work on the days between. */
       db.rpc('get_age_check_funnel'),
+      db.rpc('get_age_check_challenges'),
     ]);
     /* The activity series is allowed to be missing: it ships with a
        migration, and the dashboard should not shout about the gap
        between deploying this page and applying that. */
-    var bad = out.filter(function (r, i) { return r.error && i !== 6 && i !== 7; });
+    var bad = out.filter(function (r, i) { return r.error && i !== 6 && i !== 7 && i !== 8; });
     if (bad.length) {
       say(el('dash-error'), 'Could not read some of the numbers: ' + bad[0].error.message);
     }
@@ -487,7 +524,8 @@
     /* An empty panel under a heading reads as broken rather than as
        empty, so the absence gets a sentence of its own. */
     if (age) drawAgeCheck(age);
-    else {
+    drawChallenges(out[8] && !out[8].error ? out[8].data : null);
+    if (!age) {
       el('agecheck').innerHTML = '';
       say(el('agecheck-note'), 'Not counting yet. The migration that counts '
           + 'age checks has not been applied.');
