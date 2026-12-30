@@ -150,6 +150,21 @@ Page copy is in the product's voice: plain, specific, no marketing adverbs.
 Commit messages say what changed and why, and name the thing that went
 wrong if something did.
 
+Every commit carries an agent trailer, next to `Co-Authored-By`:
+
+```
+Agent: website
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+```
+
+The app agent uses `Agent: mobile-app`, GTM uses `Agent: gtm`. Every commit
+in both repositories is authored "David Pears" with an identical
+`Co-Authored-By` line, and two of the three agents share one working tree
+and one index, so nothing in git tells them apart. An evening went on
+working out who wrote one commit, and it was never settled from the history.
+With the trailer it is one `git log --grep`. It fixes nothing retroactively;
+it only stops making more of the problem.
+
 ## Deep link files
 
 `.well-known/apple-app-site-association` and `.well-known/assetlinks.json`
