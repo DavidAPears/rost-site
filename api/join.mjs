@@ -30,7 +30,7 @@
  */
 
 const CODE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/;
-const CSS_V = '2026-12-30';
+const CSS_V = '2026-12-30b';
 
 function esc(s) {
   return String(s == null ? '' : s)

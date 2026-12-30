@@ -324,6 +324,62 @@
     }
   }
 
+  /* ---------- the age check ---------- */
+  /* The same trapezoids as the shares funnel, because it is the same
+     question asked of a different door. Three steps only: a person who
+     was refused and a person who gave up are both lost, but they are
+     lost for opposite reasons and get said in words underneath rather
+     than drawn as a fourth bar that narrows for two causes at once. */
+  function drawAgeCheck(f) {
+    var begun = f.started || 0;
+    var rows = [
+      ['Begun', begun, f.started_7d ? f.started_7d + ' this week' : ''],
+      ['Answered', f.answered, ''],
+      ['Passed', f.passed, f.passed_7d ? f.passed_7d + ' this week' : ''],
+    ];
+    var top = Math.max(begun, 1);
+    function w(n) { return Math.max(3, ((n || 0) / top) * 100); }
+
+    el('agecheck').innerHTML = rows.map(function (r, i) {
+      var next = rows[i + 1];
+      var a = w(r[1]), b = next ? w(next[1]) : w(r[1]) * 0.94;
+      var t = i / (rows.length - 1);
+      return '<div class="fstep">' +
+        '<span class="flabel">' + esc(r[0]) + '</span>' +
+        '<span class="fbody"><span class="shape" style="' +
+          '--a:' + a.toFixed(1) + '%;--b:' + b.toFixed(1) + '%;' +
+          '--from:' + mix(t) + ';--to:' + mix(t + 1 / (rows.length - 1)) + '"></span></span>' +
+        '<span class="fval">' + (r[1] || 0) +
+          '<small>' + against(r[1], i) + (r[2] ? ' &middot; ' + r[2] : '') +
+          '</small></span>' +
+      '</div>';
+    }).join('');
+
+    /* Why the ones that did not pass did not pass. Refused and abandoned
+       are the two numbers worth acting on and they call for opposite
+       actions, so neither is allowed to hide inside the other. */
+    var lost = [];
+    if (f.refused) lost.push(said(f.refused, 'refused'));
+    if (f.inconclusive) lost.push(said(f.inconclusive, 'came back undecided'));
+    if (f.abandoned) lost.push(said(f.abandoned, 'walked away without an answer'));
+
+    var time = f.answered && f.avg_seconds
+      ? 'The ones that answered took ' + f.avg_seconds + 's on average, '
+        + f.max_seconds + 's at the worst.'
+      : '';
+
+    el('agecheck-note').innerHTML = begun
+      ? esc((lost.length ? lost.join(', ') + '. ' : 'Nobody lost yet. ') + time)
+      : 'Nobody has reached the age check yet.';
+
+    function said(n, what) { return n + (n === 1 ? ' person ' : ' people ') + what; }
+    function against(n, i) {
+      if (i === 0) return 'sent to go.cam';
+      if (!begun) return 'none yet';
+      return Math.round(((n || 0) / begun) * 100) + '% of begun';
+    }
+  }
+
   /* Lime at the mouth to mint at the spout, the same two colours the
      waveform uses for played audio. */
   function mix(t) {
@@ -391,11 +447,14 @@
          and nothing else, and the card falls back to the single number
          it has always had. */
       db.rpc('get_daily_active', { p_days: 30 }),
+      /* Same tolerance as the line above, same reason: it arrives with a
+         migration, and the page has to work on the days between. */
+      db.rpc('get_age_check_funnel'),
     ]);
     /* The activity series is allowed to be missing: it ships with a
        migration, and the dashboard should not shout about the gap
        between deploying this page and applying that. */
-    var bad = out.filter(function (r, i) { return r.error && i !== 6; });
+    var bad = out.filter(function (r, i) { return r.error && i !== 6 && i !== 7; });
     if (bad.length) {
       say(el('dash-error'), 'Could not read some of the numbers: ' + bad[0].error.message);
     }
@@ -424,6 +483,15 @@
     drawRevenue();
     if (out[0].data) drawJourney(out[0].data);
     if (share) drawShares(share);
+    var age = out[7] && !out[7].error ? (out[7].data || [])[0] : null;
+    /* An empty panel under a heading reads as broken rather than as
+       empty, so the absence gets a sentence of its own. */
+    if (age) drawAgeCheck(age);
+    else {
+      el('agecheck').innerHTML = '';
+      say(el('agecheck-note'), 'Not counting yet. The migration that counts '
+          + 'age checks has not been applied.');
+    }
     if (out[3].data) drawCohorts(out[3].data);
     if (out[2].data) drawLengths(out[2].data);
   }

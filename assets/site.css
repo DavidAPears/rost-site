@@ -655,6 +655,13 @@ button:disabled{opacity:0.38;cursor:not-allowed}
   font-variant-numeric:tabular-nums;
 }
 .fstep .fval small{display:block;color:var(--dim);font-size:0.75rem;font-weight:400}
+
+/* The sentence under the age check funnel. Refused and abandoned are the
+   two numbers worth acting on and they ask for opposite actions, so they
+   are said in words rather than drawn as a bar that would narrow for two
+   causes at once. */
+.agenote{margin-top:18px;padding-top:15px;border-top:1px solid var(--edge);
+         color:var(--muted);font-size:0.9375rem;line-height:1.5}
 @media (max-width:620px){
   .funnelshape{grid-template-columns:minmax(58px,80px) minmax(0,1fr) minmax(68px,88px);
                column-gap:9px}
